@@ -46,8 +46,9 @@ class Model:
         self.size = self.info.get("image_size", 256)
         self.threshold = self.info.get("review_threshold", 0.6)
 
-    def logits(self, arrays):
-        """arrays: list of H x W x 3, 0..1. Returns (logits, maps); maps is None for networks without that output."""
+    def logits(self, arrays, mirrored):
+        """arrays: list of H x W x 3, 0..1. Returns (logits, maps); maps is None for networks without that output.
+        mirrored: also look at the mirror image and average, as in the evaluation."""
         x = []
         for a in arrays:
             im = Image.fromarray((a * 255).astype(np.uint8)).resize((self.size, self.size), Image.BILINEAR)
@@ -55,8 +56,9 @@ class Model:
         x = np.stack(x)
         if "mean" in self.info:
             x = (x - np.array(self.info["mean"], np.float32).reshape(1, -1, 1, 1)) / np.array(self.info["std"], np.float32).reshape(1, -1, 1, 1)
-        out, flip = self.net.run(None, {self.input: x}), self.net.run(None, {self.input: x[..., ::-1].copy()})
-        return (out[0] + flip[0]) / 2, out[1] if len(out) > 1 else None
+        out = self.net.run(None, {self.input: x})
+        logits = (out[0] + self.net.run(None, {self.input: x[..., ::-1].copy()})[0]) / 2 if mirrored else out[0]
+        return logits, out[1] if len(out) > 1 else None
 
     def probabilities(self, logits):
         p = softmax(logits / self.info.get("temperature", 1.0))
@@ -82,20 +84,21 @@ def heat(m):
 def analyse(model, arrays, positions):
     """arrays: {slice number: pixels}. positions: the slices the scan answer uses. Returns (scan answer, slice answers)."""
     nums = sorted(arrays)
-    logits, maps = [], []
-    for i in range(0, len(nums), 8):
-        l, m = model.logits([arrays[n] for n in nums[i:i + 8]])
-        logits.append(l), maps.append(m)
-    logits = np.concatenate(logits)
-    maps = np.concatenate(maps) if maps[0] is not None else None
+    logits, maps = {}, {}
+    for group, mirrored in ((positions, True), ([n for n in nums if n not in positions], False)):
+        for i in range(0, len(group), 8):
+            part = group[i:i + 8]
+            l, m = model.logits([arrays[n] for n in part], mirrored)
+            logits.update(zip(part, l)), maps.update(zip(part, m if m is not None else []))
+    answer_logits, logits = np.stack([logits[n] for n in positions]), np.stack([logits[n] for n in nums])
     shown = model.probabilities(logits)
     slices = []
     for r, n in enumerate(nums):
         k = int(shown[r].argmax())
         slices.append({"slice": n, "label": model.classes[k], "confidence": round(float(shown[r, k]), 3), "used": n in positions,
-                       "heat": heat(maps[r, k]) if maps is not None else None})
+                       "heat": heat(maps[n][k]) if maps else None})
 
-    p = model.probabilities(logits[[nums.index(n) for n in positions]])
+    p = model.probabilities(answer_logits)
     votes, counts = np.unique(p.argmax(1), return_counts=True)
     label = model.classes[votes[counts.argmax()]] if counts.max() > len(p) / 2 else "Several"
     confidence = float(p.max(1).mean())

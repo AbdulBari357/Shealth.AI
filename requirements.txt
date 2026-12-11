@@ -1,0 +1,10 @@
+fastapi==0.167.0
+uvicorn==0.56.0
+python-multipart==0.0.34
+onnxruntime==1.32.0
+numpy==2.5.5
+pillow==13.0.0
+pydicom==3.0.2
+pylibjpeg==2.1.0
+pylibjpeg-libjpeg==2.5.0
+pylibjpeg-openjpeg==2.6.0

@@ -42,14 +42,17 @@ def picture(a, modality):
 
 
 def compare_tag(tag, answer, modality):
-    meant = TAGS.get(tag.upper().replace(" ", "").replace("_", ""))
-    if modality == scans.XR and meant == "Thorax":
-        meant = "Chest"
+    """Does the body part typed into the file fit the answer? Tags such as CHESTABDPELVIS name several parts."""
+    key = tag.upper().replace(" ", "").replace("_", "")
+    meant = {TAGS[key]} if key in TAGS else {part for word, part in (("CHEST", "Thorax"), ("ABD", "Abdomen"), ("PELVIS", "Pelvis")) if word in key}
+    if modality == scans.XR and "Thorax" in meant:
+        meant = {"Chest"}
     if not tag:
         return {"tag": "", "state": "missing"}
     if not meant:
         return {"tag": tag, "state": "unknown"}
-    return {"tag": tag, "state": "agrees" if meant == answer["label"] or answer["label"] == "Several" and meant in answer["covers"] else "differs"}
+    fits = answer["label"] in meant or answer["label"] == "Several" and (len(meant) > 1 or meant & set(answer["covers"]))
+    return {"tag": tag, "state": "agrees" if fits else "differs"}
 
 
 def read_scan(s, most):
@@ -131,4 +134,6 @@ def failed(_, e):
 
 if RESULTS.exists():
     app.mount("/results", StaticFiles(directory=RESULTS), name="results")
+if SAMPLES.exists():
+    app.mount("/samples", StaticFiles(directory=SAMPLES), name="samples")
 app.mount("/", StaticFiles(directory=HERE / "web", html=True), name="web")

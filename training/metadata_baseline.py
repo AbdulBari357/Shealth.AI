@@ -1,7 +1,8 @@
 """How far do the DICOM details alone get you? Same patients, same test set, same scan-level answer as the image model.
 
 Three comparisons per modality, on test scans:
-  tag     the BodyPartExamined tag, translated to our body parts
+  tag     the BodyPartExamined tag, translated to our body parts. A tag that names several parts, such as
+          CHESTABDPELVIS, counts as right when the scan is mostly one of them
   numbers a random forest on image size, pixel spacing, slice thickness, number of slices and plane
   all     the same forest plus the words in the series description and the tag
 
@@ -26,6 +27,12 @@ TAG = {"HEAD": "Head", "BRAIN": "Head", "SKULL": "Head", "NECK": "Neck", "HEADNE
        "SPINE": "Spine", "LSPINE": "Spine", "TSPINE": "Spine", "CSPINE": "Spine", "BREAST": "Breast", "CHESTABDPELVIS": "Several", "CHESTABDOMEN": "Several", "ABDOMENPELVIS": "Several", "WHOLEBODY": "Several"}
 
 
+def from_tag(tag, label):
+    key = str(tag if isinstance(tag, str) else "").upper().replace(" ", "").replace("_", "")
+    parts = {p for w, p in (("CHEST", "Thorax"), ("ABD", "Abdomen"), ("PELVIS", "Pelvis")) if w in key}
+    return label if len(parts) > 1 and label in parts else "Several" if len(parts) > 1 else TAG.get(key, "No usable tag")
+
+
 def main(a):
     d = pd.read_csv(R / "training/manifest.csv", low_memory=False)
     d = d[d.label != "Unsure"].sort_values("slice_frac")
@@ -43,7 +50,7 @@ def main(a):
         words = (g.SeriesDescription.fillna("") + " " + g.body_part.fillna("")).str.lower()
         tf.fit(words[tr])
         sets = {"numbers": csr_matrix(num.to_numpy(float)), "all": hstack([csr_matrix(num.to_numpy(float)), tf.transform(words)]).tocsr()}
-        tag = g.body_part.map(TAG).fillna("No usable tag")
+        tag = pd.Series([from_tag(*x) for x in zip(g.body_part, g.label)], index=g.index)
         r = dict(test_scans=int(te.sum()), tag_present=round(float(g.body_part.notna().mean()), 3),
                  tag_usable_all_scans=round(float((tag != "No usable tag").mean()), 3), tag_agrees_all_scans=round(float((tag == g.label).mean()), 3),
                  tag=dict(macro_f1=round(macro(g.label[te], tag[te]), 3), accuracy=round(float((tag[te] == g.label[te]).mean()), 3)))

@@ -1,0 +1,44 @@
+{
+  "CT": {
+    "images": 4365,
+    "scans": 873,
+    "patients": 831,
+    "collections": 80,
+    "largest_to_smallest": 5.4
+  },
+  "MR": {
+    "images": 4135,
+    "scans": 827,
+    "patients": 805,
+    "collections": 57,
+    "largest_to_smallest": 5.9
+  },
+  "tag_vs_picture": {
+    "CT": {
+      "Right": 0.634,
+      "Wrong": 0.265,
+      "Tag of no use": 0.018,
+      "No tag": 0.083
+    },
+    "MR": {
+      "Right": 0.691,
+      "Wrong": 0.061,
+      "Tag of no use": 0.018,
+      "No tag": 0.23
+    }
+  },
+  "near_duplicate_scans_removed": 5,
+  "planes": {
+    "CT": {
+      "axial": 678,
+      "sagittal": 108,
+      "coronal": 86,
+      "unknown": 1
+    },
+    "MR": {
+      "axial": 516,
+      "coronal": 171,
+      "sagittal": 140
+    }
+  }
+}

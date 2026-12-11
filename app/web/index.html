@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Landmark: which body part does a scan show?</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#scan"><img src="icon.svg" alt="" width="26" height="26">Landmark</a>
+  <nav aria-label="Pages">
+    <a href="#scan" data-page="scan">Read a scan</a>
+    <a href="#results" data-page="results">Test results</a>
+  </nav>
+</header>
+
+<main id="scan" class="page">
+  <section id="start" class="start">
+    <div class="intro">
+      <h1>Find out which body part a scan shows</h1>
+      <p>Upload a CT, MRI or X-ray. Landmark looks at the pictures themselves, not at what was typed into the file, and tells you when a person should check.</p>
+      <form id="drop" class="drop">
+        <input id="files" type="file" multiple hidden>
+        <input id="folder" type="file" webkitdirectory hidden>
+        <p class="drop-title">Drop a scan here</p>
+        <p class="quiet">DICOM files, a folder or ZIP of them, or JPG and PNG pictures</p>
+        <div class="row">
+          <button type="button" class="solid" data-pick="files">Choose files</button>
+          <button type="button" class="line" data-pick="folder">Choose a folder</button>
+        </div>
+        <label class="kind">JPG and PNG pictures are
+          <select id="kind"><option value="XR">X-rays</option><option value="CT">CT slices</option><option value="MR">MRI slices</option></select>
+        </label>
+      </form>
+      <p id="problem" class="problem" role="alert" hidden></p>
+      <p class="quiet small">Scans are read in memory and never saved. For research use, not for diagnosis.</p>
+    </div>
+    <div class="samples" hidden>
+      <h2>Or open one of these</h2>
+      <p class="quiet small">Real scans the models never saw during training</p>
+      <ul id="samples"></ul>
+    </div>
+  </section>
+
+  <section id="busy" class="busy" hidden role="status">
+    <div class="sweep" aria-hidden="true"></div>
+    <p id="busy-text">Reading the scan</p>
+  </section>
+
+  <section id="reading" hidden>
+    <div class="bar">
+      <button id="back" class="line">Read another scan</button>
+      <div id="series" class="series" role="tablist" aria-label="Scans in this upload"></div>
+    </div>
+    <p id="notes" class="quiet small"></p>
+    <div class="desk">
+      <div class="viewer" id="viewer" tabindex="0" role="group" aria-label="Scan viewer. Use the left and right arrow keys to move between slices.">
+        <div class="film">
+          <canvas id="picture" width="768" height="768"></canvas>
+          <p id="mark" class="mark"></p>
+          <p id="place" class="place"></p>
+        </div>
+        <div class="tools">
+          <div id="windows" class="switch" role="group" aria-label="CT window"></div>
+          <label class="check"><input id="evidence" type="checkbox"> Show what it looked at</label>
+        </div>
+        <div id="strip" class="strip"></div>
+      </div>
+      <div id="answer" class="answer" aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+
+<main id="results" class="page" hidden></main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

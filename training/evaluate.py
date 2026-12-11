@@ -196,5 +196,9 @@ if __name__ == "__main__":
     ap.add_argument("--manifest", default=str(R / "training/manifest.csv"))
     a = ap.parse_args()
     man = pd.read_csv(a.manifest, low_memory=False)
+    for column, value in (("label_source", "dataset"), ("plane", ""), ("confidence", "")):
+        man[column] = man[column].fillna(value) if column in man else value
     for j in sorted(Path(a.results).glob("*/predictions.csv")):
+        if j.parent.name not in set(man.Modality):
+            continue
         run(j.parent.name, Path(a.results), man, a.images)

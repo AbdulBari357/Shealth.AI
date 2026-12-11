@@ -1,0 +1,74 @@
+[
+ {
+  "id": "ct-chest",
+  "file": "ct-chest.zip",
+  "thumb": "ct-chest.jpg",
+  "modality": "CT",
+  "title": "CT, chest and upper abdomen",
+  "note": "33 slices",
+  "source": "NCI Imaging Data Commons, collection cptac_pda",
+  "licence": "CC BY 4.0",
+  "series": "1.3.6.1.4.1.14519.5.2.1.1078.3707.415405421603053965740540052008",
+  "kept": "all slices"
+ },
+ {
+  "id": "ct-neck",
+  "file": "ct-neck.zip",
+  "thumb": "ct-neck.jpg",
+  "modality": "CT",
+  "title": "CT, neck",
+  "note": "No body part tag in the file",
+  "source": "NCI Imaging Data Commons, collection eay131",
+  "licence": "CC BY 4.0",
+  "series": "1.3.6.1.4.1.14519.5.2.1.1620.1226.320159628044280483756973104472",
+  "kept": "all slices"
+ },
+ {
+  "id": "ct-hip",
+  "file": "ct-hip.zip",
+  "thumb": "ct-hip.jpg",
+  "modality": "CT",
+  "title": "CT, pelvis",
+  "note": "The file is tagged ABDOMEN",
+  "source": "NCI Imaging Data Commons, collection cmb_pca",
+  "licence": "CC BY 4.0",
+  "series": "1.3.6.1.4.1.14519.5.2.1.163133643680747622362573349819520573107",
+  "kept": "all slices"
+ },
+ {
+  "id": "mr-head",
+  "file": "mr-head.zip",
+  "thumb": "mr-head.jpg",
+  "modality": "MR",
+  "title": "MRI, head",
+  "note": "No body part tag in the file",
+  "source": "NCI Imaging Data Commons, collection vestibular_schwannoma_seg",
+  "licence": "CC BY 4.0",
+  "series": "1.3.6.1.4.1.14519.5.2.1.20347614015017630361319142934914011596",
+  "kept": "every 3 slices"
+ },
+ {
+  "id": "mr-spine",
+  "file": "mr-spine.zip",
+  "thumb": "mr-spine.jpg",
+  "modality": "MR",
+  "title": "MRI, spine",
+  "note": "The file is tagged SHOULDER",
+  "source": "NCI Imaging Data Commons, collection cmb_mml",
+  "licence": "CC BY 4.0",
+  "series": "1.3.6.1.4.1.14519.5.2.1.336280585570926017274248619250081104835",
+  "kept": "every 2 slices"
+ },
+ {
+  "id": "mr-leg",
+  "file": "mr-leg.zip",
+  "thumb": "mr-leg.jpg",
+  "modality": "MR",
+  "title": "MRI, leg",
+  "note": "The file is tagged BREAST",
+  "source": "NCI Imaging Data Commons, collection qin_sarcoma",
+  "licence": "CC BY 4.0",
+  "series": "1.3.6.1.4.1.14519.5.2.1.2103.7008.245597973395044183633194931442",
+  "kept": "all slices"
+ }
+]
