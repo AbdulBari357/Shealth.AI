@@ -5,7 +5,8 @@
   --shell: #e9edee; --paper: #f8fafa; --ink: #15202b; --soft: #55636d; --line: #cdd5d9;
   --film: #0a0e12; --film-2: #18212a; --film-text: #b9c5cd; --wax: #ffd23f; --check: #a63d16; --check-bg: #f9e6dc;
   --Head: #4d74b3; --Neck: #2b8496; --Thorax: #2a8360; --Chest: #2a8360; --Abdomen: #6f7d27; --Pelvis: #a26d15; --Extremity: #ad5530;
-  --Spine: #7460a5; --Breast: #a24f7e; --Several: #69757d; --Skull: #4d74b3; --Shoulder: #a24f7e; --Hand: #ad5530; --Knee: #a26d15; --Foot: #6f7d27;
+  --Spine: #7460a5; --Breast: #a24f7e; --Several: #69757d; --Skull: #4d74b3; --Shoulder: #a24f7e; --Hand: #ad5530;
+  --Arm: #8b5a2b; --Knee: #2b8496; --Leg: #5b6b8c; --Foot: #8a7a12; --Other: #69757d;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
