@@ -52,6 +52,9 @@ def main(img):
         d = pd.concat([d, extra], ignore_index=True)
     d = d.rename(columns={"slice_label": "label"})
     d["label_source"] = "ai"
+    free = d.license_short_name.fillna("").str.startswith("CC BY")
+    print("scans left out because they have no Creative Commons licence:", d[~free].SeriesInstanceUID.nunique())
+    d = d[free].reset_index(drop=True)
     print("side-view spine slices set to Spine:", fix_spine_side_views(d))
 
     test = set(pd.read_csv(R / "check/check_100_scans.csv").SeriesInstanceUID)
