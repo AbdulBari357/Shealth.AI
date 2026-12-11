@@ -22,7 +22,7 @@ Open **http://localhost:8000**. The first start takes a few minutes while Docker
 
 Click one of the six sample scans, or drop in your own DICOM files, a folder, a ZIP, or JPG and PNG pictures. If port 8000 is taken, set another one first, for example `PORT=8080`.
 
-**Status:** CT and MRI are finished. The app already has a place for the X-ray model, which a teammate is adding: see [docs/ADD_XRAY.md](docs/ADD_XRAY.md).
+**Status:** the app reads CT and MRI. The X-ray model was trained separately and its file is not in this repository yet, so the app does not answer on X-rays. Its results are below, and [docs/ADD_XRAY.md](docs/ADD_XRAY.md) explains how to add it.
 
 ## Results
 
@@ -72,6 +72,21 @@ Two things to know when reading this table:
 | Breast |  | 1.00 (30) |
 
 Figures are in `results/CT` and `results/MR`: confusion matrices, calibration and the most confident mistakes. The app shows them too, under **Test results**.
+
+### X-ray
+
+An EfficientNet-B0, trained separately from the CT and MRI models. Scored per picture on patients it never saw.
+
+| | X-ray |
+|---|---|
+| Data | UNIFESP X-ray Body Part Classifier (Kaggle), 1,738 DICOM X-rays, 1,698 after cleaning |
+| Split by patient | 1,247 training, 217 validation and 234 test pictures |
+| **Macro-F1 per picture** | **0.85** (likely range 0.74 to 0.91) |
+| Named correctly | 91% (212 of 234) |
+| Confidence error (ECE) | 0.056 |
+| Another source (Mendeley, 1,025 pictures) | 83% right with its class names matched to ours, 45% with its names as written |
+
+Leg and arm have only 3 and 4 test pictures. Five training recipes were compared on this same test set, so the score may be slightly too kind.
 
 ### Extra check on public scans
 
@@ -160,7 +175,7 @@ python training/metadata_baseline.py --results results
 
 ## Credits
 
-Data: [NCI Imaging Data Commons](https://imaging.datacommons.cancer.gov/), [VerSe](https://github.com/anjany/verse), [TotalSegmentator CT](https://doi.org/10.5281/zenodo.10047292) and [TotalSegmentator MRI](https://doi.org/10.5281/zenodo.22688334).
+X-ray data: [UNIFESP X-ray Body Part Classifier](https://www.kaggle.com/competitions/unifesp-x-ray-body-part-classifier) and [Mendeley Data](https://doi.org/10.17632/dpzwsncw97.1) (CC BY 4.0). Other data: [NCI Imaging Data Commons](https://imaging.datacommons.cancer.gov/), [VerSe](https://github.com/anjany/verse), [TotalSegmentator CT](https://doi.org/10.5281/zenodo.10047292) and [TotalSegmentator MRI](https://doi.org/10.5281/zenodo.22688334).
 Starting weights: [timm](https://github.com/huggingface/pytorch-image-models) (Apache-2.0). Typeface: Atkinson Hyperlegible Next (SIL Open Font License).
 AI tools used: Claude (Anthropic), for the labels described above and for help with code and documents.
 

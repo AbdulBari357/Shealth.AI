@@ -25,7 +25,7 @@ R = Path(__file__).resolve().parent.parent
 INK, GREEN, TEAL, RUST, GRID = "#0f2421", "#0b4a45", "#3f9c8c", "#a8321a", "#d3dfdc"
 GREENS = LinearSegmentedColormap.from_list("greens", ["#f5faf9", "#9fcdc4", GREEN])
 NAME = {"CT": "CT", "MR": "MRI", "XR": "X-ray"}
-plt.rcParams.update({"font.size": 10, "font.family": ["Arial", "DejaVu Sans"], "text.color": INK, "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK, "savefig.bbox": "tight", "axes.edgecolor": "#7d9690", "axes.spines.top": False, "axes.spines.right": False, "savefig.dpi": 160})
+plt.rcParams.update({"font.size": 12, "font.family": ["Arial", "DejaVu Sans"], "text.color": INK, "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK, "savefig.bbox": "tight", "axes.edgecolor": "#7d9690", "axes.spines.top": False, "axes.spines.right": False, "savefig.dpi": 200})
 
 
 def softmax(x):
@@ -92,19 +92,19 @@ def scans(d, probs, classes):
 def confusion(t, p, names, title, path):
     m = confusion_matrix(t, p, labels=names)
     share = m / m.sum(1, keepdims=True).clip(1)
-    fig, ax = plt.subplots(figsize=(6.6, 5.6))
+    fig, ax = plt.subplots(figsize=(5, 4.6))
     ax.imshow(share, cmap=GREENS, vmin=0, vmax=1)
     for i in range(len(names)):
         for j in range(len(names)):
             if m[i, j]:
-                ax.text(j, i, m[i, j], ha="center", va="center", color="white" if share[i, j] > 0.55 else INK, fontsize=9)
+                ax.text(j, i, m[i, j], ha="center", va="center", color="white" if share[i, j] > 0.55 else INK, fontsize=12)
     ax.set_xticks(range(len(names)), names, rotation=40, ha="right"), ax.set_yticks(range(len(names)), names)
     ax.set_xlabel("Model's answer"), ax.set_ylabel("True body part"), ax.set_title(title, loc="left", fontsize=11, fontweight="bold")
     fig.tight_layout(), fig.savefig(path), plt.close(fig)
 
 
 def reliability(sets, title, path):
-    fig, ax = plt.subplots(figsize=(4.8, 4.4))
+    fig, ax = plt.subplots(figsize=(3.9, 3.6))
     ax.plot([0, 1], [0, 1], color="#7d9690", lw=1, ls="--")
     for (name, conf, ok), col in zip(sets, ("#9db3ae", GREEN)):
         b = np.clip((conf * 10).astype(int), 0, 9)
