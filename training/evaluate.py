@@ -3,8 +3,9 @@
 python training/evaluate.py --results results --images <folder of PNGs>
 
 For each modality it writes results/<MOD>/metrics.json and the figures, and it adds the calibration, the review
-threshold and the slice-order model to the JSON file the app reads. All three are fitted on the cross-validation
-predictions of training patients only.
+threshold and the slice-order model to the JSON file the app reads. All three are fitted on training patients only.
+The confidence and the threshold use the predictions for data sources that were left out of training, because scans
+from an unfamiliar hospital are what the app will meet. They change how sure the model says it is, never its answer.
 """
 import argparse
 import json
@@ -41,6 +42,12 @@ def smooth(p, trans, prior):
         b[i] = trans @ (e[i + 1] * b[i + 1])
         b[i] /= b[i].sum()
     q = f * b
+    return q / q.sum(1, keepdims=True)
+
+
+def soften(p, t):
+    """Same order of answers, different confidence."""
+    q = np.clip(p, 1e-9, 1) ** (1 / t)
     return q / q.sum(1, keepdims=True)
 
 
@@ -147,13 +154,18 @@ def run(mod, res, man, images):
     names, res_ = np.array(classes), {}
     scv = smoothed(cv)
     use = macro(P.label[cv], names[scv.argmax(1)]) > macro(P.label[cv], names[prob[cv].argmax(1)])
-    final = lambda m: smoothed(m) if use else prob[m]
+    answers = lambda m: smoothed(m) if use else prob[m]
 
-    # Review threshold: the lowest confidence at which the accepted training-patient scans are at least 97% right
-    s = scans(P[cv].reset_index(drop=True), final(cv), classes)
+    # Confidence and review threshold: the lowest confidence at which the accepted scans are at least 97% right
+    new = (P.kind == "unseen_collection").to_numpy()
+    ref = new if new.any() else cv
+    q, y = answers(ref), P.label[ref].map(k).to_numpy()
+    ct = float(min(np.geomspace(0.5, 5, 200), key=lambda t: -np.log(soften(q, t)[np.arange(len(y)), y] + 1e-9).mean()))
+    final = lambda m: soften(answers(m), ct)
+    s = scans(P[ref].reset_index(drop=True), final(ref), classes)
     thr = next((t for t in np.arange(0.40, 0.99, 0.01) if (a := s[s.conf >= t]).shape[0] and (a.truth == a.pred).mean() >= 0.97), 0.95)
 
-    for name, m in (("cross_validation", cv), ("unseen_collection", (P.kind == "unseen_collection").to_numpy()), ("test", te)):
+    for name, m in (("cross_validation", cv), ("unseen_collection", new), ("test", te)):
         if not m.any():
             continue
         d, q = P[m].reset_index(drop=True), final(m)
@@ -182,7 +194,7 @@ def run(mod, res, man, images):
             s.to_csv(out / "test_scans.csv", index=False)
             d.assign(pred=p, conf=q.max(1).round(4))[["png", "SeriesInstanceUID", "label", "label_source", "pred", "conf"]].to_csv(out / "test_slices.csv", index=False)
     (out / "metrics.json").write_text(json.dumps(dict(model={k_: v for k_, v in meta.items() if k_ not in ("transitions", "prior")}, **res_), indent=2))
-    meta.update(review_threshold=round(float(thr), 2), smoothing=bool(use), transitions=trans.round(5).tolist(), prior=prior.round(5).tolist(),
+    meta.update(review_threshold=round(float(thr), 2), smoothing=bool(use), confidence_temperature=round(ct, 3), transitions=trans.round(5).tolist(), prior=prior.round(5).tolist(),
                 test_scan_macro_f1=res_["test"]["scan_macro_f1"] if "test" in res_ else None)
     (out / f"{mod.lower()}.json").write_text(json.dumps(meta, indent=2))
     for n_, r in res_.items():

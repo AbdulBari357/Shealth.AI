@@ -35,7 +35,7 @@ class Model:
     """models/<modality>.onnx plus models/<modality>.json.
 
     The JSON needs "classes". Optional: image_size (256), mean and std (when the network does not normalise by itself),
-    temperature (1), review_threshold (0.6), smoothing with transitions and prior.
+    temperature (1), confidence_temperature (1, applied last), review_threshold (0.6), smoothing with transitions and prior.
     """
 
     def __init__(self, modality):
@@ -64,7 +64,8 @@ class Model:
         p = softmax(logits / self.info.get("temperature", 1.0))
         if self.info.get("smoothing") and len(p) > 1:
             p = smooth(p, np.array(self.info["transitions"]), np.array(self.info["prior"]))
-        return p
+        q = np.clip(p, 1e-9, 1) ** (1 / self.info.get("confidence_temperature", 1.0))
+        return q / q.sum(1, keepdims=True)
 
 
 def five(n):
