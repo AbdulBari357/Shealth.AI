@@ -1,0 +1,293 @@
+{
+  "modality": "X-ray",
+  "dataset": "UNIFESP X-ray Body Part Classifier (Kaggle)",
+  "data": {
+    "labelled_images": 1738,
+    "multi_label": 132,
+    "others": 120,
+    "excluded": 31,
+    "kept_before_dedup": 1707,
+    "classes": [
+      "Abdomen",
+      "Arm",
+      "Chest",
+      "Foot",
+      "Hand",
+      "Knee",
+      "Leg",
+      "Other",
+      "Pelvis",
+      "Shoulder",
+      "Skull",
+      "Spine"
+    ],
+    "dup_threshold": 3,
+    "near_duplicates_removed": 9,
+    "final_images": 1698
+  },
+  "eda": {
+    "class_counts": {
+      "Chest": 733,
+      "Spine": 180,
+      "Hand": 152,
+      "Other": 120,
+      "Foot": 118,
+      "Knee": 102,
+      "Pelvis": 86,
+      "Abdomen": 80,
+      "Shoulder": 40,
+      "Arm": 37,
+      "Skull": 33,
+      "Leg": 26
+    },
+    "imbalance_ratio": 28.2,
+    "patients": 764,
+    "header_completeness_pct": {
+      "BodyPartExamined": 0.0,
+      "SeriesDescription": 100.0,
+      "Manufacturer": 0.0,
+      "PixelSpacing": 97.0,
+      "Photometric": 100.0,
+      "Rows": 100.0
+    }
+  },
+  "series_description": {
+    "unique_values": 1,
+    "top_values": {
+      "XRAY": 1738
+    },
+    "names_correct_part_pct": 0.0
+  },
+  "split": {
+    "split_seed": 0,
+    "train": 1247,
+    "val": 217,
+    "test": 234,
+    "leakage": 0,
+    "per_class": {
+      "train": {
+        "Abdomen": 51,
+        "Arm": 30,
+        "Chest": 527,
+        "Foot": 87,
+        "Hand": 116,
+        "Knee": 75,
+        "Leg": 21,
+        "Other": 81,
+        "Pelvis": 67,
+        "Shoulder": 33,
+        "Skull": 21,
+        "Spine": 138
+      },
+      "val": {
+        "Abdomen": 18,
+        "Arm": 3,
+        "Chest": 105,
+        "Foot": 9,
+        "Hand": 15,
+        "Knee": 6,
+        "Leg": 2,
+        "Other": 19,
+        "Pelvis": 11,
+        "Shoulder": 1,
+        "Skull": 5,
+        "Spine": 23
+      },
+      "test": {
+        "Abdomen": 11,
+        "Arm": 4,
+        "Chest": 96,
+        "Foot": 20,
+        "Hand": 21,
+        "Knee": 21,
+        "Leg": 3,
+        "Other": 19,
+        "Pelvis": 8,
+        "Shoulder": 6,
+        "Skull": 7,
+        "Spine": 18
+      }
+    }
+  },
+  "metadata_baseline": {
+    "numeric_fields_macro_f1": 0.141,
+    "description_text_macro_f1": 0.007,
+    "all_metadata_macro_f1": 0.09,
+    "top_numeric_features": {
+      "cols": 0.251,
+      "rows": 0.232,
+      "width_mm": 0.163,
+      "height_mm": 0.154,
+      "aspect": 0.095,
+      "mono1": 0.078,
+      "pixel_spacing": 0.026,
+      "has_bodypart_tag": 0.0,
+      "has_series_desc": 0.0,
+      "mfr_": 0.0
+    }
+  },
+  "training": {
+    "arch": "efficientnet_b0",
+    "epochs": 20,
+    "best_epoch": 9,
+    "best_val_macro_f1": 0.848
+  },
+  "test": {
+    "macro_f1": 0.849,
+    "macro_f1_body_parts_only": 0.874,
+    "macro_f1_ci95": [
+      0.753,
+      0.897
+    ],
+    "accuracy": 0.889,
+    "per_class": {
+      "Abdomen": {
+        "precision": 0.625,
+        "recall": 0.909,
+        "f1": 0.741,
+        "support": 11
+      },
+      "Arm": {
+        "precision": 1.0,
+        "recall": 0.75,
+        "f1": 0.857,
+        "support": 4
+      },
+      "Chest": {
+        "precision": 0.978,
+        "recall": 0.938,
+        "f1": 0.957,
+        "support": 96
+      },
+      "Foot": {
+        "precision": 0.826,
+        "recall": 0.95,
+        "f1": 0.884,
+        "support": 20
+      },
+      "Hand": {
+        "precision": 0.952,
+        "recall": 0.952,
+        "f1": 0.952,
+        "support": 21
+      },
+      "Knee": {
+        "precision": 0.952,
+        "recall": 0.952,
+        "f1": 0.952,
+        "support": 21
+      },
+      "Leg": {
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "support": 3
+      },
+      "Other": {
+        "precision": 0.889,
+        "recall": 0.421,
+        "f1": 0.571,
+        "support": 19
+      },
+      "Pelvis": {
+        "precision": 0.462,
+        "recall": 0.75,
+        "f1": 0.571,
+        "support": 8
+      },
+      "Shoulder": {
+        "precision": 1.0,
+        "recall": 0.833,
+        "f1": 0.909,
+        "support": 6
+      },
+      "Skull": {
+        "precision": 0.778,
+        "recall": 1.0,
+        "f1": 0.875,
+        "support": 7
+      },
+      "Spine": {
+        "precision": 0.895,
+        "recall": 0.944,
+        "f1": 0.919,
+        "support": 18
+      }
+    }
+  },
+  "calibration": {
+    "temperature": 1.0,
+    "fitted_temperature": 1.913,
+    "ece_before": 0.091,
+    "ece_after": 0.091
+  },
+  "uncertainty": {
+    "review_threshold": 0.7,
+    "table": [
+      {
+        "threshold": 0.0,
+        "auto-labelled %": 100.0,
+        "accuracy on those %": 88.9,
+        "sent to human review": 0
+      },
+      {
+        "threshold": 0.5,
+        "auto-labelled %": 99.6,
+        "accuracy on those %": 88.8,
+        "sent to human review": 1
+      },
+      {
+        "threshold": 0.6,
+        "auto-labelled %": 98.7,
+        "accuracy on those %": 89.6,
+        "sent to human review": 3
+      },
+      {
+        "threshold": 0.7,
+        "auto-labelled %": 97.0,
+        "accuracy on those %": 90.3,
+        "sent to human review": 7
+      },
+      {
+        "threshold": 0.8,
+        "auto-labelled %": 96.6,
+        "accuracy on those %": 90.7,
+        "sent to human review": 8
+      },
+      {
+        "threshold": 0.9,
+        "auto-labelled %": 92.7,
+        "accuracy on those %": 92.6,
+        "sent to human review": 17
+      }
+    ]
+  },
+  "failures": {
+    "mistakes": 26,
+    "caught_by_review": 4,
+    "top_confusions": {
+      "Other -> Pelvis": 6,
+      "Chest -> Abdomen": 5,
+      "Other -> Foot": 3,
+      "Chest -> Other": 1,
+      "Foot -> Hand": 1,
+      "Abdomen -> Pelvis": 1,
+      "Arm -> Knee": 1,
+      "Knee -> Foot": 1
+    }
+  },
+  "out_of_distribution": [
+    {
+      "kind": "Mixed body parts (never trained on)",
+      "images": 31.0,
+      "mean_conf": 0.8600000143051147,
+      "flagged_pct": 12.9
+    },
+    {
+      "kind": "Normal test images",
+      "images": 234.0,
+      "mean_conf": 0.9700000286102295,
+      "flagged_pct": 6.41
+    }
+  ]
+}
