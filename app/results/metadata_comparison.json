@@ -56,5 +56,31 @@
       "macro_f1": 0.917,
       "accuracy": 0.947
     }
+  },
+  "XR": {
+    "test_scans": 234,
+    "tag_present": 0.0,
+    "descriptions": [
+      "XRAY"
+    ],
+    "numbers": {
+      "macro_f1": 0.141,
+      "accuracy": 0.184
+    },
+    "most_useful_numbers": {
+      "cols": 0.232,
+      "rows": 0.211,
+      "height_mm": 0.181,
+      "width_mm": 0.147,
+      "aspect": 0.117
+    },
+    "all": {
+      "macro_f1": 0.09,
+      "accuracy": 0.137
+    },
+    "image_model_same_scans": {
+      "macro_f1": 0.846,
+      "accuracy": 0.906
+    }
   }
 }
