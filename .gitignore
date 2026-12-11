@@ -1,0 +1,10 @@
+# Organisers' files, image packs and work in progress stay out of the public repository
+brief/
+data/*.zip
+check/check_100.zip
+spotcheck/
+results/**/weights_fp16.pt
+__pycache__/
+*.pyc
+.claude/
+.venv/

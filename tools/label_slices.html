@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slice labeller</title>
+<style>
+:root{--bg:#15181b;--panel:#1e2327;--line:#343b41;--ink:#e9ecee;--dim:#a3adb5;--accent:#f2c14e;--warn:#f0946c;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",sans-serif;min-height:100vh}
+h1{font-size:28px;line-height:1.2;margin:0 0 8px;font-weight:650}
+h2{font-size:16px;margin:0 0 8px;font-weight:650}
+p{margin:0 0 12px}
+.dim{color:var(--dim)}
+button,select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}
+button:hover,select:hover{border-color:var(--dim)}
+button:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.main{background:var(--accent);border-color:var(--accent);color:#201a08;font-weight:650}
+button:disabled{opacity:.45;cursor:default}
+#start{max-width:720px;margin:0 auto;padding:56px 24px}
+#drop{border:2px dashed var(--line);border-radius:8px;padding:28px 24px;margin:20px 0}
+#drop.over{border-color:var(--accent)}
+#files{margin:0 0 20px;padding:0;list-style:none}
+#files li{padding:6px 0;border-bottom:1px solid var(--line)}
+.warn{color:var(--warn)}
+.field{display:flex;flex-wrap:wrap;gap:20px;margin:0 0 24px}
+.field label{display:grid;gap:4px;font-size:14px;color:var(--dim)}
+#bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 20px;border-bottom:1px solid var(--line)}
+#count{font-variant-numeric:tabular-nums}
+#bar .push{margin-left:auto}
+#bar label{font-size:14px;color:var(--dim)}
+progress{width:150px;height:8px;accent-color:var(--accent)}
+#work{padding:16px 20px 32px;max-width:1500px;margin:0 auto}
+#info{font-size:14px;color:var(--dim);margin-bottom:10px;min-height:21px}
+#strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.slice{padding:0;background:#000;border:3px solid transparent;border-radius:6px;overflow:hidden;text-align:center;box-shadow:0 0 0 1px var(--line)}
+.slice.on{border-color:var(--accent)}
+.slice img{display:block;width:100%;aspect-ratio:1;background:#000}
+.slice span{display:block;padding:6px 4px;font-size:14px;background:var(--panel);color:var(--dim);min-height:33px}
+.slice.done span{color:var(--ink);font-weight:650}
+.v0 img{filter:url(#g)}.v1 img{filter:url(#b)}.v2 img{filter:url(#r)}
+#keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin:20px 0}
+#keys button{display:grid;grid-template-columns:28px 1fr;gap:10px;text-align:left;align-items:start;padding:9px 12px}
+kbd{font:600 14px/1 ui-monospace,Consolas,monospace;border:1px solid var(--dim);border-radius:4px;padding:4px 7px;display:inline-block}
+#keys small{display:block;color:var(--dim);font-size:13.5px;line-height:1.4}
+.help{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--dim)}
+#msg{min-height:24px;margin-top:14px;font-size:14px}
+#finish{max-width:720px;margin:0 auto;padding:48px 24px}
+table{border-collapse:collapse;margin:0 0 24px}
+td,th{text-align:left;padding:5px 24px 5px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+@media(max-width:700px){#strip{grid-template-columns:repeat(2,minmax(0,1fr))}#bar .push{margin-left:0}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="r" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 0 1 0"/></filter>
+<filter id="g" color-interpolation-filters="sRGB"><feColorMatrix values="0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 0 1 0"/></filter>
+<filter id="b" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 0 1 0"/></filter>
+</defs></svg>
+
+<main id="start">
+  <h1>Slice labeller</h1>
+  <p>Say which body part each slice shows. Images stay on this computer, and labels are saved in this browser as you go.</p>
+  <div id="drop">
+    <h2>1. Add your files</h2>
+    <p class="dim">For the 100-scan check, add only check_100.zip. For the full set, add ctmr_png.zip, ctmr_slices.csv, spine_png.zip and headneck_png.zip. Don't unzip them. To carry on from a backup, add your labels CSV too.</p>
+    <button id="pick">Choose files</button> <span class="dim">or drop them here</span>
+    <input id="file" type="file" multiple accept=".zip,.csv" hidden>
+  </div>
+  <ul id="files" aria-live="polite"></ul>
+  <h2>2. Choose your share</h2>
+  <div class="field">
+    <label>Who is labelling
+      <select id="part"><option value="part1">Part 1 (first person)</option><option value="part2">Part 2 (second person)</option><option value="all">Everything (no split)</option></select></label>
+    <label>Scan type
+      <select id="mod"><option>CT</option><option value="MR">MRI</option></select></label>
+  </div>
+  <p class="dim">Parts 1 and 2 share about 1 patient in 12, so you can measure how often you agree. Don't compare answers until you have both finished.</p>
+  <p id="plan"></p>
+  <button id="go" class="main" disabled>Start labelling</button>
+</main>
+
+<section id="app" hidden>
+  <div id="bar">
+    <strong id="who"></strong>
+    <progress id="prog" max="1" value="0" aria-label="Scans finished"></progress>
+    <span id="count"></span>
+    <label class="push">Show <select id="filter"></select></label>
+    <button id="view"></button>
+    <button id="save">Download labels</button>
+    <button id="back">Files</button>
+  </div>
+  <div id="work">
+    <div id="info"></div>
+    <div id="strip"></div>
+    <div id="keys"></div>
+    <div class="help">
+      <span><kbd>Shift</kbd> + number: label the whole scan</span>
+      <span><kbd>Backspace</kbd> undo</span>
+      <span><kbd>←</kbd> <kbd>→</kbd> move between slices</span>
+      <span><kbd>↑</kbd> <kbd>↓</kbd> previous or next scan</span>
+      <span><kbd>V</kbd> change view</span>
+    </div>
+    <div id="msg" role="status"></div>
+  </div>
+</section>
+
+<section id="finish" hidden>
+  <h1 id="fin-title">All done</h1>
+  <p>Download your labels now. They exist only in this browser until you do.</p>
+  <table><thead><tr><th>Label</th><th>Slices</th></tr></thead><tbody id="tally"></tbody></table>
+  <button id="save2" class="main">Download labels</button> <button id="again">Look through them again</button>
+</section>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const CLASSES = [
+  ["1", "Head", "Brain, skull, eyes or sinuses"],
+  ["2", "Neck", "Jaw to shoulders, no lungs showing, and the front of the neck is in the picture"],
+  ["3", "Thorax", "Lungs or heart fill most of the body"],
+  ["4", "Abdomen", "Liver, kidneys or bowel, above the hip bones"],
+  ["5", "Pelvis", "Hip bones, sacrum, bladder or hip joints"],
+  ["6", "Extremity", "Arm or leg, from below the hip joint"],
+  ["7", "Spine", "Zoomed in on the backbone so the front of the body is cut off, or a side view with the backbone in it"],
+  ["8", "Several", "One picture covers more than one region, such as a front view of the whole body"],
+  ["9", "Breast", "Breast MRI only. On CT, use Thorax"],
+  ["0", "Unsure", "Can't tell, blank, damaged, or not a patient"],
+];
+const VIEWS = ["Soft tissue", "Bone", "Lung", "All colours"];
+const PRE = "slicelab1|";
+let images = new Map(), tables = [], series = [], queue = [], pos = 0, cur = 0, view = 0, undo = [], part = "part1", sinceSave = 0;
+
+/* ---------- reading zips and CSVs ---------- */
+async function readZip(file) {
+  const tail = new DataView(await file.slice(Math.max(0, file.size - 65557)).arrayBuffer());
+  let e = tail.byteLength - 22;
+  while (e >= 0 && tail.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error("not a complete zip file. Try downloading it again");
+  const n = tail.getUint16(e + 10, true), size = tail.getUint32(e + 12, true), off = tail.getUint32(e + 16, true);
+  const d = new DataView(await file.slice(off, off + size).arrayBuffer()), td = new TextDecoder(), out = [];
+  for (let i = 0, p = 0; i < n; i++) {
+    if (d.getUint32(p, true) !== 0x02014b50) throw new Error("the zip's file list is damaged");
+    const nl = d.getUint16(p + 28, true);
+    out.push({ file, method: d.getUint16(p + 10, true), csize: d.getUint32(p + 20, true), off: d.getUint32(p + 42, true),
+               name: td.decode(new Uint8Array(d.buffer, p + 46, nl)) });
+    p += 46 + nl + d.getUint16(p + 30, true) + d.getUint16(p + 32, true);
+  }
+  return out;
+}
+async function unzip(z, type) {
+  const h = new DataView(await z.file.slice(z.off, z.off + 30).arrayBuffer());
+  const s = z.off + 30 + h.getUint16(26, true) + h.getUint16(28, true);
+  const raw = z.file.slice(s, s + z.csize);
+  const data = z.method === 0 ? raw : raw.stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  return new Blob([await new Response(data).arrayBuffer()], { type });
+}
+function parseCSV(t) {
+  const rows = []; let row = [], v = "", q = false;
+  t = t.replace(/^﻿/, "");
+  for (let i = 0; i < t.length; i++) {
+    const c = t[i];
+    if (q) { if (c === '"') { if (t[i + 1] === '"') { v += '"'; i++; } else q = false; } else v += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(v); v = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && t[i + 1] === "\n") i++; row.push(v); v = ""; if (row.length > 1) rows.push(row); row = []; }
+    else v += c;
+  }
+  if (v || row.length) { row.push(v); if (row.length > 1) rows.push(row); }
+  const head = rows.shift() || [];
+  return rows.map(r => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ""])));
+}
+function note(text, bad) { const li = document.createElement("li"); li.textContent = text; if (bad) li.className = "warn"; $("files").append(li); }
+function addTable(rows) {
+  // The first CT/MRI run is the only table holding both scan types. Its Head & Neck and Spine CTs were replaced by 01d and 01e.
+  const main = rows.some(r => r.Modality === "MR");
+  tables.push(rows.filter(r => r.png && !r.error).map(r => ({ ...r, skip: main && r.Modality === "CT" && (r.cls === "HeadNeck" || r.cls === "Spine") })));
+}
+async function addFiles(list) {
+  for (const f of list) {
+    try {
+      if (/\.zip$/i.test(f.name)) {
+        const z = await readZip(f), pngs = z.filter(x => /\.png$/i.test(x.name));
+        for (const x of pngs) images.set(x.name.split("/").pop(), x);
+        const csv = z.find(x => /slices_clean\.csv$/i.test(x.name)) || z.find(x => /slices\.csv$/i.test(x.name));
+        if (csv && /check_slices\.csv$/i.test(csv.name)) $("part").value = "all"; // the check pack is never split
+        if (csv) addTable(parseCSV(await (await unzip(csv, "text/csv")).text()));
+        note(`${f.name}: ${pngs.length.toLocaleString()} images`, !pngs.length);
+      } else if (/\.csv$/i.test(f.name)) {
+        const rows = parseCSV(await f.text());
+        if (rows[0] && "slice_label" in rows[0]) note(`${f.name}: restored ${restore(rows).toLocaleString()} saved labels`);
+        else if (rows[0] && "png" in rows[0]) { addTable(rows); note(`${f.name}: details for ${rows.length.toLocaleString()} slices`); }
+        else note(`${f.name}: this CSV has no slice details, so it was not used`, true);
+      } else note(`${f.name}: only .zip and .csv files work here`, true);
+    } catch (err) { note(`${f.name}: ${err.message}`, true); }
+  }
+  build();
+}
+
+/* ---------- saved labels: one small record per scan and person ---------- */
+const key = (uid, p = part) => PRE + p + "|" + uid;
+function load(uid, p = part) { try { return JSON.parse(localStorage.getItem(key(uid, p))) || {}; } catch { return {}; } }
+function store(uid, rec, p = part) {
+  try { Object.keys(rec).length ? localStorage.setItem(key(uid, p), JSON.stringify(rec)) : localStorage.removeItem(key(uid, p)); return true; }
+  catch { say("This label could not be saved in the browser. Download your labels now.", true); return false; }
+}
+function restore(rows) {
+  const by = new Map(); let n = 0;
+  for (const r of rows) {
+    const id = r.labeller + "|" + r.SeriesInstanceUID;
+    if (!/^(part1|part2|all)$/.test(r.labeller) || !CLASSES.some(c => c[1] === r.slice_label)) continue;
+    if (!by.has(id)) by.set(id, { p: r.labeller, uid: r.SeriesInstanceUID, rec: load(r.SeriesInstanceUID, r.labeller) });
+    const b = by.get(id), old = b.rec[r.png], t = Date.parse(r.labelled_at) || 0;
+    if (!old || old[1] < t) { b.rec[r.png] = [r.slice_label, t]; n++; }
+  }
+  for (const b of by.values()) store(b.uid, b.rec, b.p);
+  return n;
+}
+
+/* ---------- work list ---------- */
+function hash(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822519); return (h ^ h >>> 13) >>> 0; }
+function mine(pid) { const h = hash("split" + pid) % 1200; return part === "all" || h < 100 || (h % 2 === 0) === (part === "part1"); }
+function build() {
+  part = $("part").value; const mod = $("mod").value, meta = new Map();
+  for (const t of tables) for (const r of t) { const o = meta.get(r.png); if (!o || (o.skip && !r.skip)) meta.set(r.png, r); }
+  const by = new Map(); let skipped = 0, nometa = 0;
+  for (const name of images.keys()) {
+    const m = name.match(/^(CT|MR)_(.+)_(\d+)\.png$/); if (!m || m[1] !== mod) continue;
+    const r = meta.get(name); if (r?.skip) { skipped++; continue; } if (!r) nometa++;
+    if (!by.has(m[2])) by.set(m[2], { uid: m[2], pid: r?.PatientID || m[2], r: r || {}, s: [] });
+    by.get(m[2]).s.push({ png: name, frac: +m[3] });
+  }
+  series = [...by.values()].filter(x => mine(x.pid)).sort((a, b) => hash(a.uid) - hash(b.uid));
+  series.forEach(x => x.s.sort((a, b) => a.frac - b.frac));
+  const n = series.reduce((a, x) => a + x.s.length, 0), done = series.filter(isDone).length;
+  $("go").disabled = !n;
+  $("plan").className = nometa ? "warn" : "";
+  $("plan").textContent = !images.size ? "" : !n ? `No ${mod === "MR" ? "MRI" : "CT"} images in these files.`
+    : `Your share: ${series.length.toLocaleString()} scans, ${n.toLocaleString()} slices.` + (done ? ` Already finished: ${done.toLocaleString()}.` : "")
+      + (skipped ? ` Left out ${skipped} old Head & Neck and Spine slices that were replaced.` : "")
+      + (nometa ? ` ${nometa} images have no details. Add ctmr_slices.csv before you start, or the split between you two will be wrong.` : "");
+}
+const isDone = x => { const rec = load(x.uid); return x.s.every(i => rec[i.png]); };
+function setFilter() {
+  const f = $("filter").value;
+  queue = f === "todo" ? series : series.filter(x => Object.entries(load(x.uid)).some(([k, v]) => (f === "any" || v[0] === f) && x.s.some(i => i.png === k)));
+  pos = 0; cur = 0;
+  if (!queue.length) { say(`Nothing is labelled ${f === "any" ? "" : f + " "}yet.`); $("filter").value = "todo"; return setFilter(); }
+  if (f === "todo") nextTodo(0); else show();
+}
+function nextTodo(from) {
+  for (let k = 0; k < queue.length; k++) { const i = (from + k) % queue.length; if (!isDone(queue[i])) { pos = i; firstOpen(); return show(); } }
+  finish();
+}
+function firstOpen() { const rec = load(queue[pos].uid), i = queue[pos].s.findIndex(x => !rec[x.png]); cur = i < 0 ? 0 : i; }
+
+/* ---------- showing a scan ---------- */
+const cache = new Map();
+function url(png) {
+  if (!cache.has(png)) {
+    cache.set(png, unzip(images.get(png), "image/png").then(b => URL.createObjectURL(b)));
+    if (cache.size > 60) { const k = cache.keys().next().value; cache.get(k).then(u => URL.revokeObjectURL(u), () => {}); cache.delete(k); }
+  }
+  const u = cache.get(png); cache.delete(png); cache.set(png, u); // keep recently used images
+  return u;
+}
+function show() {
+  const x = queue[pos]; $("finish").hidden = true; $("app").hidden = false;
+  if ($("strip").dataset.uid !== x.uid) {
+    $("strip").dataset.uid = x.uid; $("strip").replaceChildren();
+    x.s.forEach((s, i) => {
+      const b = document.createElement("button"), im = new Image(), t = document.createElement("span");
+      b.className = "slice"; im.alt = `Slice ${i + 1} of ${x.s.length}`; b.append(im, t);
+      b.onclick = () => { cur = i; paint(); b.blur(); };
+      url(s.png).then(u => im.src = u, () => t.textContent = "Image could not be read"); $("strip").append(b);
+    });
+    for (let k = 1; k < 4; k++) queue[(pos + k) % queue.length].s.forEach(s => url(s.png).catch(() => {}));
+  }
+  paint();
+}
+function paint() {
+  const x = queue[pos], rec = load(x.uid), r = x.r, bits = [];
+  [...$("strip").children].forEach((b, i) => {
+    const l = rec[x.s[i].png]; b.classList.toggle("on", i === cur); b.classList.toggle("done", !!l);
+    b.lastChild.textContent = l ? l[0] : i === cur ? "Which body part?" : "Not labelled";
+  });
+  $("strip").className = "v" + view;
+  if (r.plane) bits.push({ axial: "Axial, left image is nearest the feet", sagittal: "Side view (sagittal)", coronal: "Front view (coronal)" }[r.plane] || r.plane);
+  const w = r.PixelSpacing * Math.max(r.Rows, r.Columns); if (w > 0) bits.push(`Picture is ${Math.round(w / 10)} cm across`);
+  $("info").textContent = bits.join(". ");
+  const done = series.filter(isDone).length;
+  $("prog").value = done / series.length; $("count").textContent = `${done.toLocaleString()} of ${series.length.toLocaleString()} scans done`;
+  $("view").textContent = "View: " + VIEWS[view];
+}
+function label(name, whole) {
+  const x = queue[pos], rec = load(x.uid), before = JSON.stringify(rec), t = Date.now(), wasDone = isDone(x);
+  (whole ? x.s : [x.s[cur]]).forEach(s => rec[s.png] = [name, t]);
+  if (!store(x.uid, rec)) return;
+  undo.push([x.uid, before, cur]); if (undo.length > 500) undo.shift();
+  if (!wasDone && isDone(x)) sinceSave++;
+  say(sinceSave >= 100 ? "You have finished 100 scans since your last download. Click Download labels to keep a backup." : whole ? `Whole scan labelled ${name}.` : "", sinceSave >= 100);
+  const todo = $("filter").value === "todo";
+  if (!whole && cur < x.s.length - 1) { cur++; return paint(); }
+  if (todo && !isDone(x)) { firstOpen(); return paint(); }
+  if (todo) return nextTodo(pos + 1);
+  if (pos < queue.length - 1) { pos++; cur = 0; show(); } else { paint(); say("That was the last one in this list."); }
+}
+function undoLast() {
+  const u = undo.pop(); if (!u) return say("Nothing to undo.");
+  store(u[0], JSON.parse(u[1]));
+  let i = queue.findIndex(x => x.uid === u[0]);
+  if (i < 0) { $("filter").value = "todo"; queue = series; i = queue.findIndex(x => x.uid === u[0]); }
+  if (i < 0) return say("Undone.");
+  pos = i; cur = u[2]; show(); say("Undone.");
+}
+function move(d) { const n = pos + d; if (n >= 0 && n < queue.length) { pos = n; firstOpen(); show(); } }
+function finish() {
+  $("app").hidden = true; $("finish").hidden = false; const c = {};
+  series.forEach(x => { const rec = load(x.uid); x.s.forEach(s => { const l = rec[s.png]?.[0]; if (l) c[l] = (c[l] || 0) + 1; }); });
+  $("tally").replaceChildren(...CLASSES.filter(k => c[k[1]]).map(k => { const tr = document.createElement("tr"); tr.innerHTML = `<td>${k[1]}</td><td>${c[k[1]].toLocaleString()}</td>`; return tr; }));
+}
+function say(t, warn) { $("msg").textContent = t; $("msg").className = warn ? "warn" : "dim"; }
+
+/* ---------- export ---------- */
+function exportCSV() {
+  const q = v => /[",\r\n]/.test(v = String(v ?? "")) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  const out = [["png", "SeriesInstanceUID", "PatientID", "collection_id", "Modality", "plane", "slice_frac", "scan_label", "slice_label", "labeller", "labelled_at"]];
+  for (const x of series) { const rec = load(x.uid);
+    for (const s of x.s) { const l = rec[s.png]; if (l) out.push([s.png, x.uid, x.pid, x.r.collection_id, s.png.slice(0, 2), x.r.plane, s.frac / 100, x.r.cls, l[0], part, new Date(l[1]).toISOString()]); } }
+  return out.map(r => r.map(q).join(",")).join("\r\n");
+}
+function download() {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([exportCSV()], { type: "text/csv" }));
+  a.download = `slice_labels_${$("mod").value}_${part}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  sinceSave = 0; say(`Downloaded ${a.download}.`);
+}
+
+/* ---------- controls ---------- */
+$("pick").onclick = () => $("file").click();
+$("file").onchange = e => { addFiles([...e.target.files]); e.target.value = ""; };
+addEventListener("dragover", e => { e.preventDefault(); $("drop").classList.add("over"); });
+addEventListener("dragleave", e => { if (!e.relatedTarget) $("drop").classList.remove("over"); });
+addEventListener("drop", e => { e.preventDefault(); $("drop").classList.remove("over"); if (!$("start").hidden) addFiles([...e.dataTransfer.files]); });
+$("part").onchange = $("mod").onchange = build;
+$("filter").innerHTML = '<option value="todo">Still to label</option><option value="any">Everything labelled</option>' + CLASSES.map(c => `<option value="${c[1]}">Labelled ${c[1]}</option>`).join("");
+$("filter").onchange = e => { e.target.blur(); setFilter(); };
+CLASSES.forEach(c => { const b = document.createElement("button"); b.innerHTML = `<kbd>${c[0]}</kbd><span>${c[1]}<small>${c[2]}</small></span>`;
+  b.onclick = e => { b.blur(); label(c[1], e.shiftKey); }; $("keys").append(b); });
+$("go").onclick = () => { undo = []; $("who").textContent = $("part").selectedOptions[0].text.replace(/ \(.*/, "") + ", " + $("mod").selectedOptions[0].text;
+  $("start").hidden = true; $("filter").value = "todo"; $("strip").dataset.uid = ""; say(""); setFilter(); };
+function changeView() { view = (view + 1) % VIEWS.length; paint(); }
+$("view").onclick = e => { e.currentTarget.blur(); changeView(); };
+$("save").onclick = $("save2").onclick = e => { e.currentTarget.blur(); download(); };
+$("back").onclick = () => { $("app").hidden = true; $("start").hidden = false; build(); };
+$("again").onclick = () => { $("filter").value = "any"; setFilter(); };
+addEventListener("keydown", e => {
+  if ($("app").hidden || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === "SELECT") return;
+  const d = e.code.match(/^(?:Digit|Numpad)(\d)$/), x = queue[pos];
+  if (d) { if (!e.repeat) label(CLASSES.find(c => c[0] === d[1])[1], e.shiftKey); }
+  else if (e.key === "Backspace") undoLast();
+  else if (e.key === "ArrowLeft") { cur = Math.max(0, cur - 1); paint(); }
+  else if (e.key === "ArrowRight") { cur = Math.min(x.s.length - 1, cur + 1); paint(); }
+  else if (e.key === "ArrowUp") move(-1);
+  else if (e.key === "ArrowDown") move(1);
+  else if (e.code === "KeyV") changeView();
+  else return;
+  e.preventDefault();
+});
+</script>
+</body>
+</html>
