@@ -4,6 +4,8 @@ This app looks at an X-ray, CT or MRI and names the body part. It uses the pictu
 
 Built for the Middlesex and Shealth AI Hackathon, Problem 1: Body Part Recognition.
 
+**Authors:** Abdul Bari Mohammed and Umair Raizan
+
 ![The app reading a spine MRI whose file says SHOULDER](docs/app.png)
 
 ## Run it
