@@ -88,6 +88,8 @@ An EfficientNet-B0, trained separately from the CT and MRI models. Scored per pi
 
 Leg and arm have only 3 and 4 test pictures. Five training recipes were compared on this same test set, so the score may be slightly too kind.
 
+Charts and details: [results/XR](results/XR/README.md).
+
 ### Extra check on public scans
 
 We also ran the finished app on 95 more human scans from 36 public collections, none from a patient used for training or testing, plus DICOM files from several scanner makers and pictures from Wikimedia Commons. These have no trusted labels, so this is a check by eye by the AI assistant, not a score. We saw no clearly wrong answer that the app was sure about on the 95 scans, and it sent 14 of them to a person. The check did find faults in how files were read (empty scans, multi-frame files, 16-bit pictures), which are now fixed and covered by tests.
@@ -164,14 +166,15 @@ python training/metadata_baseline.py --results results
 |---|---|
 | `app/` | The web app: `scans.py` reads files, `model.py` runs the networks, `main.py` is the server, `web/` is the page, `models/` has the trained models |
 | `training/` | Making the split, training, scoring, file-details comparison, data figures. `manifest.csv` lists every slice with its label, source and split |
-| `results/` | Scores, predictions and figures |
+| `results/` | Scores, predictions and figures for CT and MRI, and the X-ray charts in `XR/` |
+| `data/` | Tables of all slices. The images are in the [image pack](https://github.com/AbdulBari357/Shealth.AI/releases/tag/data-v1) |
+| `check/` | The scans chosen for the test set |
 | `labels/` | All slice labels. `_CT_first` holds the hand labels as they were before the review |
-| `notebooks/` | Colab notebooks: `01…` collected the data, `02_train` trains the models |
+| `notebooks/` | Colab notebooks: `00` finds the collections, `01…` collected the data, `02_train` trains the models |
 | `tools/` | The page used for labelling by hand |
 | `tests/` | Tests for the app. The command is at the top of the file |
-| `research/` | Similar papers and code, with licences |
-| `docs/` | How to add the X-ray model |
-| `submission/` | Slides and demo video |
+| `docs/` | How to add the X-ray model, and similar papers and code |
+| `submission/` | Slides, demo video and its voice-over script |
 
 ## Credits
 
