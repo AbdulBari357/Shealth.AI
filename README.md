@@ -136,8 +136,6 @@ Every scan has a Creative Commons licence. Twenty of them are non-commercial, so
 **Labels.** File tags were too unreliable to use as truth, so every slice was labelled from the picture, following written rules.
 
 - Training labels: made by an AI assistant (Claude).
-
-The demo video is narrated by an AI voice (Microsoft Ava voice).
 - CT test labels: made by a team member. Before any comparison, they agreed with the AI labels on 264 of 300 slices. After a review, 7 were corrected.
 - MRI test labels: made by the AI assistant, then labelled a second time without seeing the first answers. Both rounds agreed on all 200 slices of the 40 scans (of 68) that were repeated.
 - No radiologist checked any label. This is the main limit of our scores.
@@ -179,6 +177,6 @@ python training/metadata_baseline.py --results results
 
 X-ray data: [UNIFESP X-ray Body Part Classifier](https://www.kaggle.com/competitions/unifesp-x-ray-body-part-classifier) and [Mendeley Data](https://doi.org/10.17632/dpzwsncw97.1) (CC BY 4.0). Other data: [NCI Imaging Data Commons](https://imaging.datacommons.cancer.gov/), [VerSe](https://github.com/anjany/verse), [TotalSegmentator CT](https://doi.org/10.5281/zenodo.10047292) and [TotalSegmentator MRI](https://doi.org/10.5281/zenodo.22688334).
 Starting weights: [timm](https://github.com/huggingface/pytorch-image-models) (Apache-2.0). Typeface: Atkinson Hyperlegible Next (SIL Open Font License).
-AI tools used: Claude (Anthropic), for the labels described above and for help with code and documents.
+AI tools used: Claude (Anthropic), for the labels described above and for help with code and documents. The demo video is narrated by an AI voice (Microsoft Ava).
 
 For research use only. Not a medical device.
