@@ -256,6 +256,6 @@ function modality(m, r, meta, trust) {
     trust.length ? el("div", {}, el("h3", { textContent: "Where not to trust it" }), el("ul", { className: "trust" }, ...trust.map(x => el("li", { textContent: x })))) : null,
     el("div", { className: "pair" }, img("confusion_scans.png", "Each row is the true body part, each column the model's answer"), img("calibration.png", "Dots on the dashed line mean the confidence matches how often the model is right")),
     img("failures.png", "The mistakes the model was most sure about"),
-    el("p", { className: "quiet small", textContent: hand ? `Test labels: ${hand} slices by a team member, ${t.images - hand} by an AI assistant, none by a radiologist.` : "Test labels were made by an AI assistant and checked twice, not by a radiologist." }));
+    el("p", { className: "quiet small", textContent: hand ? `Test labels: ${hand} slices by a team member, ${t.images - hand} by an AI assistant, none by a radiologist.` : "Test labels were made by an AI assistant, not by a radiologist." }));
 }
 route();

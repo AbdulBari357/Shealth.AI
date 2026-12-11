@@ -25,7 +25,7 @@ These scores are not directly comparable with ours: different data, different cl
 | [RadImageNet](https://github.com/BMEII-AI/RadImageNet) | Repository is MIT; dataset is by request | Medical starting weights to test against ImageNet weights |
 | [BiomedCLIP](https://huggingface.co/microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224) | MIT | Quick "no training" comparison |
 | [MRI-CORE code](https://github.com/mazurowski-lab/mri_foundation) | Paper says permissive, but GitHub shows no licence | Ask or check before use |
-| [DICOM Imaging Router](https://github.com/vinbigdata-medical/DICOM-Imaging-Router) | MIT | X-ray body part classifier, for Umair |
+| [DICOM Imaging Router](https://github.com/vinbigdata-medical/DICOM-Imaging-Router) | MIT | X-ray body part classifier, for the X-ray part |
 
 ## NVIDIA-Medtech
 

@@ -22,6 +22,10 @@
     "all": {
       "macro_f1": 0.733,
       "accuracy": 0.675
+    },
+    "image_model_same_scans": {
+      "macro_f1": 0.924,
+      "accuracy": 0.9
     }
   },
   "MR": {
@@ -47,6 +51,10 @@
     "all": {
       "macro_f1": 0.789,
       "accuracy": 0.895
+    },
+    "image_model_same_scans": {
+      "macro_f1": 0.917,
+      "accuracy": 0.947
     }
   }
 }

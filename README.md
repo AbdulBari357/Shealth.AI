@@ -1,17 +1,159 @@
-# Shealth AI hackathon: body part recognition (CT and MRI)
+# Landmark: which body part does a scan show?
 
-X-ray is added by a teammate.
+Landmark looks at an X-ray, CT or MRI and names the body part. It uses the pictures, not the tag in the file, because that tag is often wrong. When it is unsure, it says a person should check.
+
+Built for the Middlesex and Shealth AI Hackathon, Problem 1: Body Part Recognition.
+
+![The app reading a spine MRI whose file says SHOULDER](docs/app.png)
+
+## Run it
+
+You need Docker. Nothing else, and no GPU.
+
+```bash
+git clone https://github.com/AbdulBari357/Shealth.AI.git
+cd Shealth.AI
+docker compose up
+```
+
+Open **http://localhost:8000**. The first start takes a few minutes while Docker downloads the packages. The trained models are in the repository, so there is nothing to train.
+
+Click one of the six sample scans, or drop in your own DICOM files, a folder, a ZIP, or JPG and PNG pictures. If port 8000 is taken, set another one first, for example `PORT=8080`.
+
+**Status:** CT and MRI are finished. The app already has a place for the X-ray model, which a teammate is adding: see [docs/ADD_XRAY.md](docs/ADD_XRAY.md).
+
+## Results
+
+Scored on patients the models never saw. Macro-F1 counts every body part equally, so rare ones matter as much as common ones.
+
+|  | CT | MRI |
+|---|---|---|
+| Test scans | 59 | 66 |
+| **Macro-F1 per scan** | **0.90** | **0.97** |
+| Likely range (95%) | 0.80 to 0.97 | 0.92 to 1.00 |
+| Scans named correctly | 90% | 97% |
+| Macro-F1 per slice | 0.92 | 0.96 |
+| Macro-F1 per slice, new patients in cross-validation | 0.95 | 0.92 |
+| Macro-F1 per slice, whole data sources left out of training | 0.91 | 0.71 |
+| Confidence error (ECE) | 0.034 | 0.095 |
+| Scans sent to a person | 9% | 39% |
+| Correct among the rest | 94% | 100% |
+
+Two things to know when reading this table:
+
+- **MRI looks better than CT, but do not read too much into it.** Its test labels come from the same AI assistant that labelled the training data, while the CT test labels were made by a person.
+- **MRI drops on unfamiliar sources.** Nine in ten of our MRI neck and chest slices come from one dataset. Leaving it out removes almost every example of those two body parts.
+
+**Compared with the details in the file.** Same test scans, only those that came as DICOM:
+
+| Answer based on | CT (40 scans) | MRI (38 scans) |
+|---|---|---|
+| The body part tag | 0.64 | 0.63 |
+| Image size and spacing | 0.48 | 0.59 |
+| All file details | 0.73 | 0.79 |
+| **The pictures (ours)** | 0.92 | 0.92 |
+
+"All file details" is a random forest on pixel spacing, slice thickness, image size, number of slices, the description and the tag.
+
+**F1 for each body part, per slice**
+
+| Body part | CT, F1 (test slices) | MRI, F1 (test slices) |
+|---|---|---|
+| Head | 0.93 (40) | 0.99 (40) |
+| Neck | 0.97 (28) | 1.00 (15) |
+| Thorax | 0.87 (47) | 0.95 (31) |
+| Abdomen | 0.88 (36) | 0.96 (38) |
+| Pelvis | 0.95 (35) | 0.94 (38) |
+| Extremity | 0.94 (30) | 1.00 (62) |
+| Spine | 0.92 (36) | 0.94 (45) |
+| Several | 0.86 (35) | 0.86 (28) |
+| Breast |  | 1.00 (30) |
+
+Figures are in `results/CT` and `results/MR`: confusion matrices, calibration and the most confident mistakes. The app shows them too, under **Test results**.
+
+### Where not to trust it
+
+**CT**
+
+- The border between chest and belly. Seven of the 25 wrong test slices were chest read as belly.
+- Pictures that show several parts at once, such as a head with raised arms beside it. Nine of the 25 wrong test slices were of this kind.
+- Side views. It was right on 86% of these test slices, against 93% of normal cross-sections.
+- Spine scans from an unfamiliar hospital. With our main spine dataset left out of training, only 62% of its slices were right.
+
+**MRI**
+
+- Necks and chests from a new hospital. Most of ours come from one dataset. With that dataset left out of training, the F1 for both is below 0.5.
+- Front views. It was right on 88% of these test slices, against 98% of cross-sections.
+- Hips against thighs, and lower spine against pelvis. They share bones, and where one ends is a matter of definition.
+- The score itself. An AI assistant made the MRI test labels, so a mistake it shares with the model would not show up here.
+
+## How it works
+
+1. **Read.** Files are grouped into scans. Scout images are dropped and slices are sorted by position.
+2. **Pick five slices** at 20, 35, 50, 65 and 80% of the scan. No full 3D volume is needed.
+3. **Prepare.** CT becomes three pictures with lung, soft tissue and bone brightness. MRI and X-ray are stretched between the 1st and 99th percentile, and MONOCHROME1 is inverted. All are padded to a square and resized to 256 × 256.
+4. **Recognise.** One ConvNeXt-Nano network per modality, trained on our data after starting from ImageNet weights.
+5. **Combine.** Slices are read in order, so one odd answer between two sure ones is corrected. The scan gets the body part that most of the five slices show. If none covers more than half, the answer is "Several parts".
+6. **Decide.** Below a confidence limit, the app asks for a person. The limit is the lowest one at which at least 97% of the accepted training-patient scans were right, measured on data sources left out of training.
+
+Body parts: Head, Neck, Thorax, Abdomen, Pelvis, Extremity (arms and legs), Spine, Several, and Breast for MRI.
+
+## Data
+
+| Source | CT scans | MRI scans | Licence | Why |
+|---|---|---|---|---|
+| NCI Imaging Data Commons | 633 | 508 | CC BY, 20 scans CC BY-NC | Real DICOM files from many hospitals and scanners, tags included |
+| VerSe | 100 |  | CC BY-SA 4.0 | CT of the spine, rare elsewhere |
+| TotalSegmentator CT | 140 |  | CC BY 4.0 | Head, neck, arms and legs |
+| TotalSegmentator MRI |  | 319 | CC BY 4.0 | Wide mix of body parts and hospitals |
+| **Total** | 873 | 827 |  | 8,500 slices |
+
+Every scan has a Creative Commons licence. Twenty of them are non-commercial, so the image pack is for non-commercial use. The images and a credit line for each one are in the [data-v1 release](https://github.com/AbdulBari357/Shealth.AI/releases/tag/data-v1).
+
+**Labels.** File tags were too unreliable to use as truth, so every slice was labelled from the picture, following written rules.
+
+- Training labels: made by an AI assistant (Claude).
+- CT test labels: made by a team member. Before any comparison, they agreed with the AI labels on 264 of 300 slices. After a review, 7 were corrected.
+- MRI test labels: made by the AI assistant, then labelled a second time without seeing the first answers. Both rounds agreed on all 200 slices of the 40 scans (of 68) that were repeated.
+- No radiologist checked any label. This is the main limit of our scores.
+
+**Against leakage.** No patient is in both training and test. We compared all pictures with each other and removed 5 near-duplicate scans; 4 of them were the same scan filed under two patient numbers. The network and the confidence limit were chosen on training patients. After seeing the first CT scores, we changed how confidence is set, because the model was too sure of itself on unfamiliar sources. That change still uses training patients only, and it does not change any answer.
+
+**What the data showed.** The tag in the file was right for 63% of CT slices and 69% of MRI slices. The rarest body part has about six times fewer slices than the most common one, so rare ones are drawn more often in training. Figures are in `results/eda`.
+
+## Repeat the training
+
+Open [notebooks/02_train.ipynb](https://colab.research.google.com/github/AbdulBari357/Shealth.AI/blob/main/notebooks/02_train.ipynb) in Colab, choose a GPU and run all cells. It downloads the image pack by itself. It took 1 h 52 min on a T4.
+
+Or on your own computer, with the images unpacked in `img/`:
+
+```bash
+pip install -r training/requirements.txt
+python training/train.py --modality CT --manifest training/manifest.csv --images img --out results
+python training/train.py --modality MR --manifest training/manifest.csv --images img --out results
+python training/evaluate.py --images img --results results
+python training/metadata_baseline.py --results results
+```
+
+## Folders
 
 | Folder | What is in it |
 |---|---|
-| `brief/` | Hackathon briefing and problem statements |
-| `data/` | Images and slice tables. `ctmr` = first IDC run, `spine` = VerSe + IDC, `headneck` = TotalSegmentator + IDC. `all_slices.csv` = every CT and MRI slice we use, in one table |
-| `labels/` | `slice_labels_claude.csv` = AI labels for all 7,180 slices. `slice_labels_CT_all.csv` = hand labels for the 60 CT test scans. 7 of them were corrected after a review that compared them with the AI labels; the untouched first version is in `original/`. `CT_disagreements.csv` = the 36 slices where the first version and the AI differed (264 of 300 agreed) |
-| `check/` | The 100-scan test set. Keep these patients out of training |
-| `notebooks/` | Colab notebooks: `01b` first run, `01d` spine, `01e` head and neck. `old/` is no longer used |
-| `tools/` | `label_slices.html` = labelling page, `compare_labels.py` = hand labels against AI labels |
-| `research/` | `related_work.md` = similar papers, code and products, with licences |
-| `spotcheck/` | Picture sheets from early data checks |
+| `app/` | The web app: `scans.py` reads files, `model.py` runs the networks, `main.py` is the server, `web/` is the page, `models/` has the trained models |
+| `training/` | Making the split, training, scoring, file-details comparison, data figures. `manifest.csv` lists every slice with its label, source and split |
+| `results/` | Scores, predictions and figures |
+| `labels/` | All slice labels, and the first version of the hand labels |
+| `notebooks/` | Colab notebooks: `01…` collected the data, `02_train` trains the models |
+| `tools/` | The page used for labelling by hand |
+| `tests/` | Tests for the app. The command is at the top of the file |
+| `research/` | Similar papers and code, with licences |
+| `docs/` | How to add the X-ray model |
+| `submission/` | Slides and demo video |
 
-AI labels were made from small pictures and are not radiologist labels. Hand labels were made by a team member.
-The old CT Head & Neck and Spine scans in `ctmr` are not used; `spine` and `headneck` replaced them.
+## Credits
+
+Data: [NCI Imaging Data Commons](https://imaging.datacommons.cancer.gov/), [VerSe](https://github.com/anjany/verse), [TotalSegmentator CT](https://doi.org/10.5281/zenodo.10047292) and [TotalSegmentator MRI](https://doi.org/10.5281/zenodo.22688334).
+Starting weights: [timm](https://github.com/huggingface/pytorch-image-models) (Apache-2.0). Typeface: Schibsted Grotesk (SIL Open Font License).
+Claude (Anthropic) helped write the code, the app and the documents, and made the AI labels described above.
+
+For research use only. Not a medical device.

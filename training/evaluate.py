@@ -116,7 +116,8 @@ def failures(d, pred, conf, images, path, title):
     w = w[w.pred != w.label].sort_values("conf", ascending=False).drop_duplicates("SeriesInstanceUID").head(12)
     if not len(w):
         return
-    fig, axes = plt.subplots(2, 6, figsize=(12, 5.4))
+    rows = 1 if len(w) <= 6 else 2
+    fig, axes = plt.subplots(rows, 6, figsize=(12, 2.7 * rows), squeeze=False)
     for ax in axes.flat:
         ax.axis("off")
     for ax, r in zip(axes.flat, w.itertuples()):
@@ -191,9 +192,12 @@ def run(mod, res, man, images):
             confusion(s.truth, s.pred, [c for c in classes if c in set(s.truth) | set(s.pred)], f"{mod}: test scans", out / "confusion_scans.png")
             reliability([("before", softmax(L[m]).max(1), (raw == t).astype(float)), ("after", q.max(1), ok)], f"{mod}: is the confidence honest?", out / "calibration.png")
             failures(d, p, q.max(1), images, out / "failures.png", f"{mod}: most confident mistakes on the test set")
+            by_source = pd.concat([P[new][["png", "label", "collection_id", "plane"]].reset_index(drop=True), pd.Series(names[final(new).argmax(1)], name="pred")], axis=1) if new.any() else None
+            if by_source is not None:
+                by_source.to_csv(out / "unseen_sources.csv", index=False)
             s.to_csv(out / "test_scans.csv", index=False)
             d.assign(pred=p, conf=q.max(1).round(4))[["png", "SeriesInstanceUID", "label", "label_source", "pred", "conf"]].to_csv(out / "test_slices.csv", index=False)
-    (out / "metrics.json").write_text(json.dumps(dict(model={k_: v for k_, v in meta.items() if k_ not in ("transitions", "prior")}, **res_), indent=2))
+    (out / "metrics.json").write_text(json.dumps(dict(model={k_: meta[k_] for k_ in ("backbone", "backbone_scores", "image_size", "epochs", "train_images", "train_patients", "minutes") if k_ in meta}, **res_), indent=2))
     meta.update(review_threshold=round(float(thr), 2), smoothing=bool(use), confidence_temperature=round(ct, 3), transitions=trans.round(5).tolist(), prior=prior.round(5).tolist(),
                 test_scan_macro_f1=res_["test"]["scan_macro_f1"] if "test" in res_ else None)
     (out / f"{mod.lower()}.json").write_text(json.dumps(meta, indent=2))
