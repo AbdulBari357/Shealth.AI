@@ -142,7 +142,7 @@ function strip() {
   box.replaceChildren(
     el("div", { className: "ends" }, el("span", { textContent: ends[0] }), el("span", { textContent: ends[1] })),
     el("div", { className: "regions" }, ...runs.map(([label, n]) =>
-      el("div", { title: label, textContent: n / s.slices.length > 0.1 ? label : "", style: `flex:${n} 1 0;background:${colour(label)}` }))),
+      el("div", { title: label, style: `flex:${n} 1 0;background:${colour(label)}` }, el("span", { textContent: label })))),
     el("div", { className: "thumbs" }, ...s.slices.map((x, k) => {
       const c = el("canvas", { width: 96, height: 96 });
       c.getContext("2d").drawImage(x.bitmap, ...crop(s, x), 0, 0, 96, 96);

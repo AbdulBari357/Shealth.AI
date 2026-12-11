@@ -109,7 +109,7 @@ def failures(d, pred, conf, images, path, title):
     w = w[w.pred != w.label].sort_values("conf", ascending=False).drop_duplicates("SeriesInstanceUID").head(12)
     if not len(w):
         return
-    fig, axes = plt.subplots(2, 6, figsize=(12, 4.9))
+    fig, axes = plt.subplots(2, 6, figsize=(12, 5.4))
     for ax in axes.flat:
         ax.axis("off")
     for ax, r in zip(axes.flat, w.itertuples()):

@@ -88,7 +88,9 @@ nav a[aria-current] { background: var(--ink); color: #fff; }
 .strip { padding: 10px 18px 16px; border-top: 1px solid var(--film-2); }
 .ends { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 8px; }
 .regions { display: flex; gap: 2px; margin-bottom: 4px; }
-.regions div { min-width: 0; height: 26px; border-radius: 4px; color: #fff; font-size: 13px; font-weight: 600; line-height: 26px; text-indent: 8px; overflow: hidden; text-overflow: clip; white-space: nowrap; }
+.regions div { container-type: inline-size; min-width: 0; height: 26px; border-radius: 4px; color: #fff; font-size: 13px; font-weight: 600; line-height: 26px; overflow: hidden; white-space: nowrap; }
+.regions span { padding-left: 8px; }
+@container (max-width: 76px) { .regions span { display: none; } }
 .thumbs { display: flex; gap: 2px; }
 .thumbs button { flex: 1 1 0; min-width: 0; padding: 0; border: 0; background: none; border-radius: 3px; overflow: hidden; }
 .thumbs canvas { width: 100%; height: 52px; object-fit: cover; display: block; opacity: .6; }
@@ -144,7 +146,11 @@ td:not(:first-child), th:not(:first-child) { text-align: right; padding-left: 16
 }
 @media (max-width: 560px) {
   .samples ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  nav a { padding: 8px 10px; }
+  .top { gap: 8px; }
+  .brand { gap: 8px; font-size: 18px; }
+  nav { gap: 0; }
+  nav a { padding: 8px 9px; font-size: 15px; }
+  .solid, .line { padding: 0 14px; }
   .drop { padding: 20px; }
   .thumbs button:nth-child(even):not([aria-current=true]) { display: none; }
   .parts li { grid-template-columns: 78px 1fr 40px; }
