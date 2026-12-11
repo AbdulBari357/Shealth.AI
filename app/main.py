@@ -63,6 +63,9 @@ def read_scan(s, most):
     try:
         use = five(s.count)
         arrays = {n: s.get(n) for n in spread(s.count, most)}
+        # Empty slices at the ends of a scan show no body part, so they get no vote
+        filled = {n: a for n, a in arrays.items() if (a[..., 1] > 0.05).mean() > 0.005}
+        arrays, use = filled or arrays, [n for n in use if n in filled] or list(filled or arrays)
     except Exception as e:
         log.warning("could not read pixels: %s", type(e).__name__)
         return {**out, "error": "The images in this series could not be decoded."}

@@ -24,15 +24,15 @@
   "kept": "all slices"
  },
  {
-  "id": "ct-hip",
-  "file": "ct-hip.zip",
-  "thumb": "ct-hip.jpg",
+  "id": "ct-hard",
+  "file": "ct-hard.zip",
+  "thumb": "ct-hard.jpg",
   "modality": "CT",
-  "title": "CT, pelvis",
-  "note": "The file is tagged ABDOMEN",
-  "source": "NCI Imaging Data Commons, collection cmb_pca",
+  "title": "CT, a hard one",
+  "note": "The model should ask for help",
+  "source": "NCI Imaging Data Commons, collection pancreatic_ct_cbct_seg",
   "licence": "CC BY 4.0",
-  "series": "1.3.6.1.4.1.14519.5.2.1.163133643680747622362573349819520573107",
+  "series": "1.3.6.1.4.1.14519.5.2.1.333402512875354645258159676202810812835",
   "kept": "all slices"
  },
  {

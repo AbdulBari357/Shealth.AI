@@ -93,6 +93,8 @@ def test_zip_and_picture_give_an_answer():
             z.writestr(f"scan/{i}.dcm", dicom(i, pixels=np.random.randint(0, 2000, (64, 64)), BodyPartExamined="HEAD"))
     s = client.post("/api/scans", files={"files": ("scan.zip", buf.getvalue())}).json()["scans"][0]
     assert len(s["slices"]) == 7 and sum(x["used"] for x in s["slices"]) == 5 and 0 < s["answer"]["confidence"] <= 1
+    empty = [("files", (f"{i}.dcm", dicom(i, pixels=np.zeros((64, 64)) if i > 4 else np.random.randint(900, 1300, (64, 64))))) for i in range(7)]
+    assert len(client.post("/api/scans", files=empty).json()["scans"][0]["slices"]) == 5
     png = io.BytesIO()
     Image.new("L", (50, 80), 90).save(png, "PNG")
     r = client.post("/api/scans", files={"files": ("a.png", png.getvalue())}, data={"picture_type": "CT"}).json()
