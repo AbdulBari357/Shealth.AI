@@ -22,6 +22,16 @@ TAGS = {"HEAD": "Head", "BRAIN": "Head", "SKULL": "Head", "NECK": "Neck", "HEADN
         "ABDOMEN": "Abdomen", "LIVER": "Abdomen", "KIDNEY": "Abdomen", "PANCREAS": "Abdomen", "COLON": "Abdomen", "STOMACH": "Abdomen", "PELVIS": "Pelvis", "PROSTATE": "Pelvis",
         "BLADDER": "Pelvis", "UTERUS": "Pelvis", "OVARY": "Pelvis", "CERVIX": "Pelvis", "RECTUM": "Pelvis", "EXTREMITY": "Extremity", "LEG": "Extremity", "ARM": "Extremity",
         "SPINE": "Spine", "LSPINE": "Spine", "TSPINE": "Spine", "CSPINE": "Spine", "BREAST": "Breast", "SHOULDER": "Shoulder", "HAND": "Hand", "KNEE": "Knee", "FOOT": "Foot"}
+LIMBS = ("Arm", "Hand", "Shoulder", "Knee", "Leg", "Foot")
+# X-ray body parts are finer than CT and MRI ones. Terms from the DICOM list of BodyPartExamined values, plus common ones.
+XR_TAGS = {**{k: ("Skull",) for k in ("SKULL", "HEAD", "BRAIN", "SINUS", "FACE", "JAW", "MANDIBLE", "ORBIT", "NOSE", "TMJ")},
+           **{k: ("Spine",) for k in ("SPINE", "CSPINE", "TSPINE", "LSPINE", "SSPINE", "WHOLESPINE", "COCCYX", "SACRUM", "NECK")},
+           **{k: ("Chest",) for k in ("CHEST", "THORAX", "LUNG", "RIB", "RIBS", "CLAVICLE", "HEART", "STERNUM")},
+           **{k: ("Abdomen",) for k in ("ABDOMEN", "ABD", "KUB")}, **{k: ("Pelvis",) for k in ("PELVIS", "HIP", "SIJOINT")},
+           **{k: ("Shoulder",) for k in ("SHOULDER", "SCAPULA")}, **{k: ("Arm",) for k in ("ARM", "ELBOW", "FOREARM", "HUMERUS", "UPPERARM")},
+           **{k: ("Hand",) for k in ("HAND", "WRIST", "FINGER", "THUMB")}, **{k: ("Knee",) for k in ("KNEE", "PATELLA")},
+           **{k: ("Leg",) for k in ("LEG", "LOWERLEG", "FEMUR", "TIBIA", "FIBULA", "THIGH")},
+           **{k: ("Foot",) for k in ("FOOT", "ANKLE", "TOE", "HEEL", "CALCANEUS")}, "EXTREMITY": LIMBS, "LOWLIMB": ("Knee", "Leg", "Foot"), "UPPLIMB": ("Arm", "Hand", "Shoulder")}
 
 log = logging.getLogger("uvicorn.error")
 app = FastAPI(title="Body part recognition", docs_url="/api/docs", openapi_url="/api/openapi.json")
@@ -43,14 +53,20 @@ def picture(a, modality):
 
 def compare_tag(tag, answer, modality):
     """Does the body part typed into the file fit the answer? Tags such as CHESTABDPELVIS name several parts."""
-    key = tag.upper().replace(" ", "").replace("_", "")
-    meant = {TAGS[key]} if key in TAGS else {part for word, part in (("CHEST", "Thorax"), ("ABD", "Abdomen"), ("PELVIS", "Pelvis")) if word in key}
-    if modality == scans.XR and "Thorax" in meant:
-        meant = {"Chest"}
+    key = tag.upper().replace(" ", "").replace("_", "").replace("-", "")
+    chest = "Chest" if modality == scans.XR else "Thorax"
+    if modality == scans.XR and key in XR_TAGS:
+        meant = set(XR_TAGS[key])
+    elif modality != scans.XR and key in TAGS:
+        meant = {TAGS[key]}
+    else:
+        meant = {part for word, part in (("CHEST", chest), ("ABD", "Abdomen"), ("PELVIS", "Pelvis")) if word in key}
     if not tag:
         return {"tag": "", "state": "missing"}
     if not meant:
         return {"tag": tag, "state": "unknown"}
+    if answer["label"] == "Other":  # the picture is not a standard view, so there is nothing to compare
+        return {"tag": tag, "state": "unchecked"}
     fits = answer["label"] in meant or answer["label"] == "Several" and (len(meant) > 1 or meant & set(answer["covers"]))
     return {"tag": tag, "state": "agrees" if fits else "differs"}
 

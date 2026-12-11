@@ -15,6 +15,7 @@ from pydicom.uid import CTImageStorage, ExplicitVRLittleEndian, JPEG2000Lossless
 
 from app import scans
 from app.main import app, compare_tag, models
+from app.model import Model, analyse
 
 client = TestClient(app)
 
@@ -84,6 +85,46 @@ def test_bad_uploads_get_a_clear_message():
 @pytest.mark.parametrize("tag, label, state", [("CHEST", "Thorax", "agrees"), ("CHESTABDPELVIS", "Abdomen", "agrees"), ("SHOULDER", "Spine", "differs"), ("", "Head", "missing"), ("TOTAL", "Head", "unknown")])
 def test_tag_comparison(tag, label, state):
     assert compare_tag(tag, {"label": label, "covers": []}, "CT")["state"] == state
+
+
+@pytest.mark.parametrize("tag, label, state", [("CHEST", "Chest", "agrees"), ("WRIST", "Hand", "agrees"), ("CSPINE", "Spine", "agrees"), ("EXTREMITY", "Knee", "agrees"),
+                                                ("SKULL", "Chest", "differs"), ("KNEE", "Foot", "differs"), ("CHEST", "Other", "unchecked"), ("", "Hand", "missing")])
+def test_x_ray_tag_comparison(tag, label, state):
+    assert compare_tag(tag, {"label": label, "covers": []}, "XR")["state"] == state
+
+
+class FixedNet:
+    """Stands in for the ONNX session: always the same scores, and counts the calls."""
+    def __init__(self, logits):
+        self.logits, self.calls = np.array([logits], np.float32), 0
+
+    def run(self, _, feed):
+        self.calls += 1
+        return [self.logits.repeat(len(feed["x"]), 0)]
+
+
+def fixed_model(logits, **info):
+    m = Model.__new__(Model)
+    m.info, m.classes, m.size, m.input = {"classes": ["Chest", "Hand", "Other"], **info}, ["Chest", "Hand", "Other"], 8, "x"
+    m.mirror, m.net = info.get("mirror", True), FixedNet(logits)
+    return m
+
+
+def test_other_always_goes_to_a_person_and_mirroring_can_be_off():
+    m = fixed_model([0, 0, 9.0], review_labels=["Other"], review_threshold=0.5, mirror=False)
+    answer, _ = analyse(m, {0: np.zeros((16, 16, 3))}, [0])
+    assert answer["label"] == "Other" and answer["confidence"] > 0.99 and answer["review"] and m.net.calls == 1
+    sure = fixed_model([9.0, 0, 0], review_labels=["Other"], review_threshold=0.5)
+    answer, _ = analyse(sure, {0: np.zeros((16, 16, 3))}, [0])
+    assert answer["label"] == "Chest" and not answer["review"] and sure.net.calls == 2  # mirrored by default
+
+
+@pytest.mark.skipif("XR" not in models, reason="no X-ray model in this build")
+def test_x_ray_dicom_gets_an_answer():
+    ramp = np.tile(np.arange(64), (80, 1)) * 40 + np.random.randint(0, 200, (80, 64))
+    s = client.post("/api/scans", files={"files": ("a.dcm", dicom(modality="DX", pixels=ramp, RescaleIntercept=0, BodyPartExamined="HAND"))}).json()["scans"][0]
+    assert s["modality"] == "XR" and s["answer"]["label"] in models["XR"].classes and len(s["slices"]) == 1
+    assert s["tag"]["tag"] == "HAND" and s["tag"]["state"] in ("agrees", "differs", "unchecked")
 
 
 @pytest.mark.skipif("CT" not in models, reason="no CT model in this build")
