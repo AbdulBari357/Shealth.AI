@@ -1,4 +1,4 @@
-# Change log, 11 December 2026
+# Change log
 
 ## Still missing
 
