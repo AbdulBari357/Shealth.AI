@@ -136,6 +136,8 @@ Every scan has a Creative Commons licence. Twenty of them are non-commercial, so
 **Labels.** File tags were too unreliable to use as truth, so every slice was labelled from the picture, following written rules.
 
 - Training labels: made by an AI assistant (Claude).
+
+The demo video is narrated by an AI voice (Microsoft Ava voice).
 - CT test labels: made by a team member. Before any comparison, they agreed with the AI labels on 264 of 300 slices. After a review, 7 were corrected.
 - MRI test labels: made by the AI assistant, then labelled a second time without seeing the first answers. Both rounds agreed on all 200 slices of the 40 scans (of 68) that were repeated.
 - No radiologist checked any label. This is the main limit of our scores.
