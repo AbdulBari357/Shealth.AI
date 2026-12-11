@@ -150,7 +150,7 @@ python training/metadata_baseline.py --results results
 | `app/` | The web app: `scans.py` reads files, `model.py` runs the networks, `main.py` is the server, `web/` is the page, `models/` has the trained models |
 | `training/` | Making the split, training, scoring, file-details comparison, data figures. `manifest.csv` lists every slice with its label, source and split |
 | `results/` | Scores, predictions and figures |
-| `labels/` | All slice labels, and the first version of the hand labels |
+| `labels/` | All slice labels. `_CT_first` holds the hand labels as they were before the review |
 | `notebooks/` | Colab notebooks: `01…` collected the data, `02_train` trains the models |
 | `tools/` | The page used for labelling by hand |
 | `tests/` | Tests for the app. The command is at the top of the file |
@@ -161,7 +161,7 @@ python training/metadata_baseline.py --results results
 ## Credits
 
 Data: [NCI Imaging Data Commons](https://imaging.datacommons.cancer.gov/), [VerSe](https://github.com/anjany/verse), [TotalSegmentator CT](https://doi.org/10.5281/zenodo.10047292) and [TotalSegmentator MRI](https://doi.org/10.5281/zenodo.22688334).
-Starting weights: [timm](https://github.com/huggingface/pytorch-image-models) (Apache-2.0). Typeface: Schibsted Grotesk (SIL Open Font License).
-Claude (Anthropic) helped write the code, the app and the documents, and made the AI labels described above.
+Starting weights: [timm](https://github.com/huggingface/pytorch-image-models) (Apache-2.0). Typeface: Atkinson Hyperlegible Next (SIL Open Font License).
+AI tools used: Claude (Anthropic), for the labels described above and for help with code and documents.
 
 For research use only. Not a medical device.

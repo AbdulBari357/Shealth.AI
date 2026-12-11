@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Body part recognition</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#scan"><img src="icon.svg" alt="" width="30" height="30">Body part recognition</a>
+  <a class="brand" href="#scan"><img src="icon.svg" alt="" width="34" height="34">Body part recognition</a>
   <nav aria-label="Pages">
     <a href="#scan" data-page="scan">Read a scan</a>
     <a href="#results" data-page="results">Test results</a>
@@ -37,15 +37,15 @@
       <p id="problem" class="problem" role="alert" hidden></p>
       <p class="quiet small">Scans are read in memory and never saved. For research use, not for diagnosis.</p>
     </div>
-    <div class="samples" hidden>
-      <h2>Or open one of these</h2>
-      <p class="quiet small">Real scans the models never saw during training</p>
+    <div id="plate" class="plate" hidden>
+      <h2>Or open a sample scan</h2>
+      <p class="small">Real scans the models never saw during training</p>
       <ul id="samples"></ul>
     </div>
   </section>
 
   <section id="busy" class="busy" hidden role="status">
-    <div class="sweep" aria-hidden="true"></div>
+    <div id="sweep" class="sweep" aria-hidden="true"></div>
     <p id="busy-text">Reading the scan</p>
   </section>
 

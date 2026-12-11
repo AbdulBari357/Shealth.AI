@@ -45,7 +45,6 @@ Then, on a GPU (Colab works, see `notebooks/02_train.ipynb`):
 python training/train.py --modality XR --manifest training/manifest_xray.csv --images <folder> --out results
 python training/evaluate.py --manifest training/manifest_xray.csv --images <folder> --results results
 cp results/XR/xr.onnx results/XR/xr.json app/models/
-mkdir -p app/results/XR && cp results/XR/*.png results/XR/metrics.json app/results/XR/
 ```
 
 The last line makes the X-ray scores appear on the **Test results** page.

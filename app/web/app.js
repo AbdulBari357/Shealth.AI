@@ -12,6 +12,27 @@ const KIND = { CT: "CT", MR: "MRI", XR: "X-ray" };
 const WINDOWS = ["Lung", "Soft tissue", "Bone"];
 const state = { scans: [], scan: 0, slice: 0, window: 1, evidence: false };
 
+/* Body map. Limbs are drawn once and mirrored. */
+const LIMBS = "M136 92c15 2 24 12 25 30 1 20 4 38 7 56 4 22 7 44 9 62 4 10 3 22-2 30-5 2-9-4-10-14-1-8 0-12 1-16-6-20-11-40-13-60-4-20-6-40-8-60 0-12-3-22-9-28zM146 256c1 34-4 62-8 82 3 22 0 54-6 86l3 17c1 8-8 9-19 7-3-2-2-8-1-16-2-32-2-62-1-90-4-27-9-50-12-72 12-8 28-12 44-14z";
+const BODY = {
+  Extremity: `<path d="${LIMBS}"/><path d="${LIMBS}" transform="matrix(-1 0 0 1 200 0)"/>`,
+  Pelvis: '<path d="M62 213h76c5 13 8 26 8 39-17 2-34 6-46 14-12-8-29-12-46-14 0-13 3-26 8-39z"/>',
+  Abdomen: '<path d="M64 169h72c-2 15-2 27 1 41H63c3-14 3-26 1-41z"/>',
+  Thorax: '<path d="M68 91h64c8 3 11 13 10 25-1 18-4 34-6 50H64c-2-16-5-32-6-50-1-12 2-22 10-25z"/>',
+  Breast: '<ellipse cx="80" cy="130" rx="15" ry="14"/><ellipse cx="120" cy="130" rx="15" ry="14"/>',
+  Neck: '<path d="M87 66c8 6 18 6 26 0l1 13c3 5 8 7 14 9H72c6-2 11-4 14-9z"/>',
+  Head: '<path d="M100 8c18 0 26 14 25 30-1 16-11 29-25 29S76 54 75 38C74 22 82 8 100 8z"/>',
+  Spine: Array.from({ length: 15 }, (_, i) => `<rect x="93" y="${70 + i * 12}" width="14" height="9" rx="2.5"/>`).join(""),
+};
+const SAME = { Chest: "Thorax", Skull: "Head", Shoulder: "Extremity", Hand: "Extremity", Knee: "Extremity", Foot: "Extremity" };
+function body(parts = []) {
+  const on = parts.map(p => SAME[p] || p), box = el("div");
+  box.innerHTML = `<svg class="body" viewBox="20 4 160 448" aria-hidden="true">${Object.entries(BODY).filter(([k]) => k !== "Breast" || on.includes(k))
+    .map(([k, d]) => `<g data-part="${k}" class="${k.toLowerCase()}${on.includes(k) ? " on" : ""}">${d}</g>`).join("")}</svg>`;
+  return box.firstChild;
+}
+$("#sweep").append(body());
+
 /* Pages */
 function route() {
   const page = location.hash === "#results" ? "results" : "scan";
@@ -88,11 +109,28 @@ addEventListener("drop", async e => {
 });
 
 /* Samples */
+const SPOT = { Head: [100, 36], Neck: [104, 79], Thorax: [80, 128], Spine: [100, 160], Abdomen: [84, 192], Extremity: [124, 330] };
 fetch("/api/samples").then(r => r.json()).then(list => {
-  $(".samples").hidden = !list.length;
-  $("#samples").replaceChildren(...list.map(s => el("li", {},
-    el("button", { type: "button", onclick: () => send("/api/samples/" + s.id, null, "Reading the sample scan") },
-      el("img", { src: "/samples/" + s.thumb, alt: "" }), el("span", {}, el("b", { textContent: s.title }), s.note)))));
+  const plate = $("#plate"), figure = body(), leaders = el("div");
+  const light = part => figure.querySelectorAll("g").forEach(g => g.classList.toggle("on", g.dataset.part === part));
+  const buttons = list.map(s => {
+    const b = el("button", { type: "button", onclick: () => send("/api/samples/" + s.id, null, "Reading the sample scan") },
+      el("img", { src: "/samples/" + s.thumb, alt: "" }), el("b", { textContent: s.title }), s.note);
+    b.onmouseenter = b.onfocus = () => light(s.part);
+    b.onmouseleave = b.onblur = () => light();
+    return b;
+  });
+  $("#samples").replaceChildren(...buttons.map(b => el("li", {}, b)));
+  plate.append(figure, leaders);
+  plate.hidden = !list.length;
+  new ResizeObserver(() => {
+    const p = plate.getBoundingClientRect(), f = figure.getBoundingClientRect(), k = f.height / 448;
+    leaders.innerHTML = `<svg class="leaders" aria-hidden="true">${buttons.map((b, i) => {
+      const r = $("img", b).getBoundingClientRect(), [x, y] = SPOT[list[i].part], left = r.left < f.left;
+      const x1 = (left ? r.right + 6 : r.left - 6) - p.left, y1 = r.top + r.height / 2 - p.top, x2 = f.left - p.left + (x - 20) * k, y2 = f.top - p.top + (y - 4) * k;
+      return `<path fill="none" d="M${x1} ${y1}h${left ? 14 : -14}L${x2} ${y2}"/><circle cx="${x2}" cy="${y2}" r="3"/>`;
+    }).join("")}</svg>`;
+  }).observe(plate);
 }).catch(() => {});
 
 /* Reading a scan */
@@ -160,7 +198,7 @@ function draw() {
   g.drawImage(x.bitmap, ...crop(s, x), 0, 0, c.width, c.height);
   if (state.evidence && x.heat) {
     const rows = x.heat.length, cols = x.heat[0].length, h = el("canvas", { width: cols, height: rows }), p = h.getContext("2d"), d = p.createImageData(cols, rows);
-    x.heat.flat().forEach((v, i) => d.data.set([255, 210, 63, Math.round(v * 150)], i * 4));
+    x.heat.flat().forEach((v, i) => d.data.set([255, 170, 60, Math.round(v * 150)], i * 4));
     p.putImageData(d, 0, 0);
     g.drawImage(h, 0, 0, c.width, c.height);
   }
@@ -210,14 +248,16 @@ function describe(s) {
   add("Slice thickness", d.thickness_mm ? d.thickness_mm + " mm" : null);
   add("Scanner", d.manufacturer);
   box.replaceChildren(
-    el("div", {}, el("h1", { textContent: a.label === "Several" ? "Several parts" : a.label }), lead ? el("p", { className: "lead", textContent: lead }) : null),
+    el("div", { className: "found" }, el("div", {}, el("h1", { textContent: a.label === "Several" ? "Several parts" : a.label }), lead ? el("p", { className: "lead", textContent: lead }) : null),
+      body(a.label === "Several" ? a.covers : [a.label])),
     el("div", { className: "verdict" + (a.review ? " review" : "") },
       el("b", { textContent: a.review ? "A person should check this one" : "No check needed" }),
+      el("div", { className: "meter" }, el("i", { style: `width:${a.confidence * 100}%` }), el("span", { style: `left:${a.threshold * 100}%` })),
       a.review ? `The model is ${pct(a.confidence)} sure. Below ${pct(a.threshold)} it asks for help instead of guessing.` : `The model is ${pct(a.confidence)} sure. Below ${pct(a.threshold)} it would ask for a check.`),
-    el("div", {}, el("h2", { textContent: "How the evidence splits" }), el("ul", { className: "scores" }, ...a.scores.map(x =>
-      el("li", {}, x.label, el("span", {}, el("i", { style: `width:${x.share * 100}%;background:${colour(x.label)}` })), el("em", { textContent: pct(x.share) }))))),
-    el("div", {}, el("h2", { textContent: "What the file says" }), el("p", { textContent: tag })),
-    el("div", {}, el("h2", { textContent: "Scan details" }), facts));
+    el("section", {}, el("h2", { textContent: "How the evidence splits" }), el("ul", { className: "scores" }, ...a.scores.map(x =>
+      el("li", {}, x.label, el("span", {}, el("i", { style: `width:${x.share * 100}%` })), el("em", { textContent: pct(x.share) }))))),
+    el("section", {}, el("h2", { textContent: "What the file says" }), el("p", { textContent: tag })),
+    el("section", {}, el("h2", { textContent: "Scan details" }), facts));
 }
 
 /* Test results */
@@ -244,15 +284,15 @@ function modality(m, r, meta, trust) {
   const img = (f, cap) => el("figure", {}, el("img", { src: `/results/${m}/${f}`, alt: cap, loading: "lazy" }), el("figcaption", { textContent: cap }));
   const big = (v, text) => el("div", {}, el("b", { textContent: v }), el("span", { textContent: text }));
   const rows = meta && [["The body part tag", meta.tag], ["Image size, spacing and thickness", meta.numbers], ["All file details and the description", meta.all], ["The pictures", meta.image_model_same_scans]].filter(x => x[1]);
-  return el("section", { className: "mod" }, el("h2", { textContent: KIND[m] }),
-    el("div", { className: "headline" },
+  return el("section", { className: "mod" },
+    el("div", { className: "headline" }, el("h2", { textContent: KIND[m] }),
       big(f2(t.scan_macro_f1), `average F1 per scan, on ${t.scans} scans. Likely between ${f2(t.scan_macro_f1_95[0])} and ${f2(t.scan_macro_f1_95[1])}`),
       big(f2(t.slice_macro_f1), `average F1 per slice, on ${t.images} slices`),
       out ? big(f2(out.slice_macro_f1), "average F1 per slice on data sources left out of training") : null,
       big(pct(t.review.sent_to_review), `of test scans sent to a person. The rest were right ${pct(t.review.accuracy_when_accepted ?? 0)} of the time`)),
     el("div", { className: "pair" },
       el("div", {}, el("h3", { textContent: "F1 for each body part" }), el("ul", { className: "parts" }, ...Object.entries(t.per_class).map(([k, v]) =>
-        el("li", {}, k, el("span", { className: "track" }, el("i", { style: `width:${v.f1 * 100}%;background:${colour(k)}` })), el("em", { textContent: f2(v.f1) }), el("span", { className: "quiet small", textContent: v.images + " slices" }))))),
+        el("li", {}, k, el("span", { className: "track" }, el("i", { style: `width:${v.f1 * 100}%` })), el("em", { textContent: f2(v.f1) }), el("span", { className: "quiet small", textContent: v.images + " slices" }))))),
       rows ? el("div", {}, el("h3", { textContent: "Could the file's details do the job alone?" }),
         el("table", {}, el("thead", {}, el("tr", {}, ...["Answer based on", "F1", "Correct"].map(x => el("th", { textContent: x })))),
           el("tbody", {}, ...rows.map(([k, v]) => el("tr", {}, el("td", { textContent: k }), el("td", { textContent: f2(v.macro_f1) }), el("td", { textContent: pct(v.accuracy) }))))),
@@ -260,6 +300,6 @@ function modality(m, r, meta, trust) {
     trust.length ? el("div", {}, el("h3", { textContent: "Where not to trust it" }), el("ul", { className: "trust" }, ...trust.map(x => el("li", { textContent: x })))) : null,
     el("div", { className: "pair" }, img("confusion_scans.png", "Each row is the true body part, each column the model's answer"), img("calibration.png", "Dots on the dashed line mean the confidence matches how often the model is right")),
     img("failures.png", "The mistakes the model was most sure about"),
-    el("p", { className: "quiet small", textContent: hand ? `Test labels: ${hand} slices by a team member, ${t.images - hand} by an AI assistant, none by a radiologist.` : "Test labels were made by an AI assistant, not by a radiologist." }));
+    el("p", { className: "quiet small", textContent: hand === t.images ? "Test labels were made by a team member, not by a radiologist." : hand ? `Test labels: ${hand} slices by a team member, ${t.images - hand} by an AI assistant, none by a radiologist.` : "Test labels were made by an AI assistant, not by a radiologist." }));
 }
 route();

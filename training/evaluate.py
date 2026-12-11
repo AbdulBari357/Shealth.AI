@@ -17,12 +17,15 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.colors import LinearSegmentedColormap
 from PIL import Image
 from sklearn.metrics import confusion_matrix, f1_score, precision_recall_fscore_support
 
 R = Path(__file__).resolve().parent.parent
-INK, BLUE, RUST, GRID = "#17212b", "#2f6690", "#c4622d", "#d9dee2"
-plt.rcParams.update({"font.size": 10, "axes.edgecolor": INK, "axes.spines.top": False, "axes.spines.right": False, "savefig.dpi": 160})
+INK, GREEN, TEAL, RUST, GRID = "#0f2421", "#0b4a45", "#3f9c8c", "#a8321a", "#d3dfdc"
+GREENS = LinearSegmentedColormap.from_list("greens", ["#f5faf9", "#9fcdc4", GREEN])
+NAME = {"CT": "CT", "MR": "MRI", "XR": "X-ray"}
+plt.rcParams.update({"font.size": 10, "font.family": ["Arial", "DejaVu Sans"], "text.color": INK, "axes.labelcolor": INK, "xtick.color": INK, "ytick.color": INK, "savefig.bbox": "tight", "axes.edgecolor": "#7d9690", "axes.spines.top": False, "axes.spines.right": False, "savefig.dpi": 160})
 
 
 def softmax(x):
@@ -90,7 +93,7 @@ def confusion(t, p, names, title, path):
     m = confusion_matrix(t, p, labels=names)
     share = m / m.sum(1, keepdims=True).clip(1)
     fig, ax = plt.subplots(figsize=(6.6, 5.6))
-    ax.imshow(share, cmap="Blues", vmin=0, vmax=1)
+    ax.imshow(share, cmap=GREENS, vmin=0, vmax=1)
     for i in range(len(names)):
         for j in range(len(names)):
             if m[i, j]:
@@ -102,13 +105,13 @@ def confusion(t, p, names, title, path):
 
 def reliability(sets, title, path):
     fig, ax = plt.subplots(figsize=(4.8, 4.4))
-    ax.plot([0, 1], [0, 1], color="#9aa5ad", lw=1, ls="--")
-    for (name, conf, ok), col in zip(sets, (RUST, BLUE)):
+    ax.plot([0, 1], [0, 1], color="#7d9690", lw=1, ls="--")
+    for (name, conf, ok), col in zip(sets, ("#9db3ae", GREEN)):
         b = np.clip((conf * 10).astype(int), 0, 9)
         xy = [(conf[b == i].mean(), ok[b == i].mean()) for i in range(10) if (b == i).sum() >= 5]
         ax.plot(*zip(*xy), marker="o", ms=5, color=col, label=f"{name} (ECE {ece(conf, ok):.3f})")
     ax.set(xlabel="Confidence", ylabel="Share correct", xlim=(0, 1.02), ylim=(0, 1.02))
-    ax.set_title(title, loc="left", fontsize=11, fontweight="bold"), ax.legend(frameon=False, loc="upper left"), ax.grid(color=GRID, lw=0.6)
+    ax.set_title(title, loc="left", fontsize=11, fontweight="bold"), ax.legend(frameon=False, loc="lower right"), ax.grid(color=GRID, lw=0.6)
     fig.tight_layout(), fig.savefig(path), plt.close(fig)
 
 
@@ -221,10 +224,10 @@ def run(mod, res, man, images):
                        for c, a, b, f, n in zip(classes, *precision_recall_fscore_support(t, p, labels=classes, zero_division=0)) if n})
         if name == "test":
             present = [c for c in classes if c in set(t) | set(p)]
-            confusion(t, p, present, f"{mod}: test slices", out / "confusion_slices.png")
-            confusion(s.truth, s.pred, [c for c in classes if c in set(s.truth) | set(s.pred)], f"{mod}: test scans", out / "confusion_scans.png")
-            reliability([("before", softmax(L[m]).max(1), (raw == t).astype(float)), ("after", q.max(1), ok)], f"{mod}: is the confidence honest?", out / "calibration.png")
-            failures(d, p, q.max(1), images, out / "failures.png", f"{mod}: most confident mistakes on the test set")
+            confusion(t, p, present, f"{NAME[mod]}: test slices", out / "confusion_slices.png")
+            confusion(s.truth, s.pred, [c for c in classes if c in set(s.truth) | set(s.pred)], f"{NAME[mod]}: test scans", out / "confusion_scans.png")
+            reliability([("before", softmax(L[m]).max(1), (raw == t).astype(float)), ("after", q.max(1), ok)], f"{NAME[mod]}: is the confidence honest?", out / "calibration.png")
+            failures(d, p, q.max(1), images, out / "failures.png", f"{NAME[mod]}: most confident mistakes on the test set")
             by_source = pd.concat([P[new][["png", "label", "collection_id", "plane"]].reset_index(drop=True), pd.Series(names[final(new).argmax(1)], name="pred")], axis=1) if new.any() else None
             if by_source is not None:
                 by_source.to_csv(out / "unseen_sources.csv", index=False)

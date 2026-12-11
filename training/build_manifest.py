@@ -44,9 +44,9 @@ def near_duplicates(d, img):
 def main(img):
     img = Path(img)
     meta = pd.read_csv(R / "data/all_slices.csv", low_memory=False)
-    lab = pd.read_csv(R / "labels/slice_labels_claude.csv")[["png", "slice_label", "confidence"]]
+    lab = pd.read_csv(R / "labels/slice_labels_ai.csv")[["png", "slice_label", "confidence"]]
     d = meta.merge(lab, on="png", validate="one_to_one")
-    f = R / "labels/tsmr_labels_claude.csv"
+    f = R / "labels/tsmr_labels_ai.csv"
     if f.exists():
         extra = pd.read_csv(R / "data/tsmr_slices.csv").merge(pd.read_csv(f)[["png", "slice_label", "confidence"]], on="png", validate="one_to_one")
         d = pd.concat([d, extra], ignore_index=True)

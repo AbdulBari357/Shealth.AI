@@ -5,7 +5,7 @@ import pandas as pd
 R = Path(__file__).resolve().parent.parent
 mod = sys.argv[1] if len(sys.argv) > 1 else "CT"
 hand = pd.read_csv(R / f"labels/slice_labels_{mod}_all.csv")
-ai = pd.read_csv(R / "labels/slice_labels_claude.csv")[["png", "slice_label", "confidence"]]
+ai = pd.read_csv(R / "labels/slice_labels_ai.csv")[["png", "slice_label", "confidence"]]
 pack = pd.read_csv(R / "check/check_100_scans.csv")
 need = set(pack[pack.Modality == mod].SeriesInstanceUID)
 m = hand.merge(ai, on="png", suffixes=("_hand", "_ai"), validate="one_to_one")

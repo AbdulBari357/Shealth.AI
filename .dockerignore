@@ -1,4 +1,14 @@
 *
 !app
 !requirements.txt
+!results
+results/*
+!results/CT
+!results/MR
+!results/XR
+!results/metadata_comparison.json
+results/*/*
+!results/*/metrics.json
+!results/*/*.png
+results/eda
 **/__pycache__
