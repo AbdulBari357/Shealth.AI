@@ -1,0 +1,169 @@
+{
+ "model": {
+  "backbone": "efficientnet_b0",
+  "image_size": 224,
+  "recipe": "E0 baseline (v3 recipe)",
+  "train_images": 1247,
+  "train_patients": 551,
+  "validation_images": 217,
+  "validation_patients": 106
+ },
+ "test": {
+  "images": 234,
+  "scans": 234,
+  "patients": 107,
+  "scan_macro_f1": 0.846,
+  "scan_macro_f1_95": [
+   0.754,
+   0.936
+  ],
+  "slice_macro_f1": 0.846,
+  "accuracy": 0.906,
+  "macro_f1_body_parts_only": 0.869,
+  "ece": 0.055,
+  "ece_before_calibration": 0.074,
+  "review": {
+   "threshold": 0.8,
+   "sent_to_review": 0.209,
+   "accuracy_when_accepted": 0.957,
+   "mistakes_sent_to_review": 0.636
+  },
+  "same_answer_as_notebook": 1.0,
+  "label_sources": {
+   "radiology_residents": 234
+  },
+  "label_note": "Test labels come with the UNIFESP dataset and were made by radiology residents. Six of the 234 look wrong to us; with them corrected the average F1 is 0.87, but we only checked labels where the model disagreed, so that number flatters the model.",
+  "with_corrected_labels": {
+   "labels_changed": 6,
+   "macro_f1": 0.87,
+   "accuracy": 0.932
+  },
+  "per_class": {
+   "Abdomen": {
+    "precision": 0.846,
+    "recall": 1.0,
+    "f1": 0.917,
+    "images": 11
+   },
+   "Arm": {
+    "precision": 0.5,
+    "recall": 0.75,
+    "f1": 0.6,
+    "images": 4
+   },
+   "Chest": {
+    "precision": 0.979,
+    "recall": 0.979,
+    "f1": 0.979,
+    "images": 96
+   },
+   "Foot": {
+    "precision": 0.864,
+    "recall": 0.95,
+    "f1": 0.905,
+    "images": 20
+   },
+   "Hand": {
+    "precision": 0.909,
+    "recall": 0.952,
+    "f1": 0.93,
+    "images": 21
+   },
+   "Knee": {
+    "precision": 0.95,
+    "recall": 0.905,
+    "f1": 0.927,
+    "images": 21
+   },
+   "Leg": {
+    "precision": 1.0,
+    "recall": 0.667,
+    "f1": 0.8,
+    "images": 3
+   },
+   "Other": {
+    "precision": 1.0,
+    "recall": 0.421,
+    "f1": 0.593,
+    "images": 19
+   },
+   "Pelvis": {
+    "precision": 0.583,
+    "recall": 0.875,
+    "f1": 0.7,
+    "images": 8
+   },
+   "Shoulder": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0,
+    "images": 6
+   },
+   "Skull": {
+    "precision": 0.875,
+    "recall": 1.0,
+    "f1": 0.933,
+    "images": 7
+   },
+   "Spine": {
+    "precision": 0.842,
+    "recall": 0.889,
+    "f1": 0.865,
+    "images": 18
+   }
+  }
+ },
+ "external": {
+  "name": "A Multi-Class X-ray Image Dataset for Human Anatomy Classification (Mendeley Data, CC BY 4.0)",
+  "images": 1025,
+  "accuracy_strict": 0.46,
+  "accuracy_fair": 0.835,
+  "macro_f1_strict": 0.472,
+  "sent_to_review": 0.639,
+  "near_mistakes_sent_to_review": 0.959,
+  "accuracy_fair_when_accepted": 0.981,
+  "per_class": {
+   "Chest": {
+    "images": 353,
+    "accuracy_strict": 0.79,
+    "accuracy_fair": 0.79,
+    "most_common_answer": "Chest"
+   },
+   "Hand": {
+    "images": 99,
+    "accuracy_strict": 0.404,
+    "accuracy_fair": 0.889,
+    "most_common_answer": "Arm"
+   },
+   "Leg": {
+    "images": 151,
+    "accuracy_strict": 0.066,
+    "accuracy_fair": 0.788,
+    "most_common_answer": "Foot"
+   },
+   "Pelvis": {
+    "images": 246,
+    "accuracy_strict": 0.053,
+    "accuracy_fair": 0.98,
+    "most_common_answer": "Spine"
+   },
+   "Skull": {
+    "images": 85,
+    "accuracy_strict": 0.765,
+    "accuracy_fair": 0.765,
+    "most_common_answer": "Skull"
+   },
+   "Spine": {
+    "images": 91,
+    "accuracy_strict": 0.703,
+    "accuracy_fair": 0.703,
+    "most_common_answer": "Spine"
+   }
+  },
+  "teeth": {
+   "images": 231,
+   "sent_to_review": 1.0,
+   "answered_other": 0.922
+  }
+ }
+}

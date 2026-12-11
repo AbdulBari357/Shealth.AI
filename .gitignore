@@ -9,3 +9,6 @@ __pycache__/
 results/**/*.onnx
 submission/*.zip
 submission/M0*
+
+# The X-ray hand-off from Colab: images and weights stay local
+xray_handoff/

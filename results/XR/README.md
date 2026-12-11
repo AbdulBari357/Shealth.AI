@@ -1,6 +1,6 @@
 # X-ray results
 
-Scores of the X-ray model on 234 X-rays from patients it never saw. The model was trained separately. Its file is not in this repository yet, so these charts come from that training and the app does not use them.
+Scores of the X-ray model on 234 X-rays from patients it never saw. The charts and this table come from the training notebooks. The app runs the same model as `app/models/xr.onnx`; `metrics.json`, `calibration.png`, `confusion_scans.png` and `failures.png` were scored again through the app's own reading code (`training/xray_to_app.py`), which gives almost the same numbers (macro-F1 0.85, likely range 0.75 to 0.94; 84% and 46% on the other source).
 
 | What | Value |
 |---|---|
