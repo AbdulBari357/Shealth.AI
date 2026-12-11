@@ -24,7 +24,7 @@ TAGS = {"HEAD": "Head", "BRAIN": "Head", "SKULL": "Head", "NECK": "Neck", "HEADN
         "SPINE": "Spine", "LSPINE": "Spine", "TSPINE": "Spine", "CSPINE": "Spine", "BREAST": "Breast", "SHOULDER": "Shoulder", "HAND": "Hand", "KNEE": "Knee", "FOOT": "Foot"}
 
 log = logging.getLogger("uvicorn.error")
-app = FastAPI(title="Body part recognition", docs_url="/api/docs", openapi_url="/api/openapi.json")
+app = FastAPI(title="Anomate - Body Part Recognition", docs_url="/api/docs", openapi_url="/api/openapi.json")
 models = {m: Model(m) for m in (scans.CT, scans.MR, scans.XR) if (FOLDER / f"{m.lower()}.onnx").exists()}
 
 

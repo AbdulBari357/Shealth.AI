@@ -1,6 +1,6 @@
-# Body part recognition
+# Anomate - Body Part Recognition
 
-This app looks at an X-ray, CT or MRI and names the body part. It uses the pictures, not the tag in the file, because that tag is often wrong. When it is unsure, it says a person should check.
+Anomate looks at an X-ray, CT or MRI and names the body part. It uses the pictures, not the tag in the file, because that tag is often wrong. When it is unsure, it says a person should check.
 
 Built for the Middlesex and Shealth AI Hackathon, Problem 1: Body Part Recognition.
 
