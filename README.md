@@ -1,6 +1,6 @@
-# Landmark: which body part does a scan show?
+# Body part recognition
 
-Landmark looks at an X-ray, CT or MRI and names the body part. It uses the pictures, not the tag in the file, because that tag is often wrong. When it is unsure, it says a person should check.
+This app looks at an X-ray, CT or MRI and names the body part. It uses the pictures, not the tag in the file, because that tag is often wrong. When it is unsure, it says a person should check.
 
 Built for the Middlesex and Shealth AI Hackathon, Problem 1: Body Part Recognition.
 
@@ -35,9 +35,9 @@ Scored on patients the models never saw. Macro-F1 counts every body part equally
 | Macro-F1 per slice | 0.92 | 0.96 |
 | Macro-F1 per slice, new patients in cross-validation | 0.95 | 0.92 |
 | Macro-F1 per slice, whole data sources left out of training | 0.91 | 0.71 |
-| Confidence error (ECE) | 0.034 | 0.095 |
-| Scans sent to a person | 9% | 39% |
-| Correct among the rest | 94% | 100% |
+| Confidence error (ECE) | 0.035 | 0.074 |
+| Scans sent to a person | 5% | 32% |
+| Correct among the rest | 93% | 100% |
 
 Two things to know when reading this table:
 
@@ -94,7 +94,7 @@ Figures are in `results/CT` and `results/MR`: confusion matrices, calibration an
 3. **Prepare.** CT becomes three pictures with lung, soft tissue and bone brightness. MRI and X-ray are stretched between the 1st and 99th percentile, and MONOCHROME1 is inverted. All are padded to a square and resized to 256 × 256.
 4. **Recognise.** One ConvNeXt-Nano network per modality, trained on our data after starting from ImageNet weights.
 5. **Combine.** Slices are read in order, so one odd answer between two sure ones is corrected. The scan gets the body part that most of the five slices show. If none covers more than half, the answer is "Several parts".
-6. **Decide.** Below a confidence limit, the app asks for a person. The limit is the lowest one at which at least 97% of the accepted training-patient scans were right, measured on data sources left out of training.
+6. **Decide.** Below a confidence limit, the app asks for a person. The limit is the lowest one at which at least 97% of the accepted scans were right, measured on held-out predictions for training patients: one with their data source known to the model and one with it left out. Scans with fewer than five slices have their own limits, because one picture has no neighbours to support it.
 
 Body parts: Head, Neck, Thorax, Abdomen, Pelvis, Extremity (arms and legs), Spine, Several, and Breast for MRI.
 
@@ -117,7 +117,7 @@ Every scan has a Creative Commons licence. Twenty of them are non-commercial, so
 - MRI test labels: made by the AI assistant, then labelled a second time without seeing the first answers. Both rounds agreed on all 200 slices of the 40 scans (of 68) that were repeated.
 - No radiologist checked any label. This is the main limit of our scores.
 
-**Against leakage.** No patient is in both training and test. We compared all pictures with each other and removed 5 near-duplicate scans; 4 of them were the same scan filed under two patient numbers. The network and the confidence limit were chosen on training patients. After seeing the first CT scores, we changed how confidence is set, because the model was too sure of itself on unfamiliar sources. That change still uses training patients only, and it does not change any answer.
+**Against leakage.** No patient is in both training and test. We compared all pictures with each other and removed 5 near-duplicate scans; 4 of them were the same scan filed under two patient numbers. The network and the confidence limit were chosen on training patients. After testing, we changed how confidence is set twice. The model was too sure of itself on unfamiliar sources, and then far too unsure about single pictures. Both changes use training patients only and change no answer for any scan.
 
 **What the data showed.** The tag in the file was right for 63% of CT slices and 69% of MRI slices. The rarest body part has about six times fewer slices than the most common one, so rare ones are drawn more often in training. Figures are in `results/eda`.
 

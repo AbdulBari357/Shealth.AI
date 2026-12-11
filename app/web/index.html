@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Landmark: which body part does a scan show?</title>
-<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Body part recognition</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <header class="top">
-  <a class="brand" href="#scan"><img src="icon.svg" alt="" width="26" height="26">Landmark</a>
+  <a class="brand" href="#scan"><img src="icon.svg" alt="" width="30" height="30">Body part recognition</a>
   <nav aria-label="Pages">
     <a href="#scan" data-page="scan">Read a scan</a>
     <a href="#results" data-page="results">Test results</a>
@@ -20,7 +20,7 @@
   <section id="start" class="start">
     <div class="intro">
       <h1>Find out which body part a scan shows</h1>
-      <p>Upload a CT, MRI or X-ray. Landmark looks at the pictures themselves, not at what was typed into the file, and tells you when a person should check.</p>
+      <p>Upload a CT, MRI or X-ray. The answer comes from the pictures themselves, not from what was typed into the file, and it tells you when a person should check.</p>
       <form id="drop" class="drop">
         <input id="files" type="file" multiple hidden>
         <input id="folder" type="file" webkitdirectory hidden>
@@ -31,7 +31,7 @@
           <button type="button" class="line" data-pick="folder">Choose a folder</button>
         </div>
         <label class="kind">JPG and PNG pictures are
-          <select id="kind"><option value="XR">X-rays</option><option value="CT">CT slices</option><option value="MR">MRI slices</option></select>
+          <select id="kind"><option value="">not chosen yet</option><option value="XR">X-rays</option><option value="CT">CT slices</option><option value="MR">MRI slices</option></select>
         </label>
       </form>
       <p id="problem" class="problem" role="alert" hidden></p>

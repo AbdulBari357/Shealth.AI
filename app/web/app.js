@@ -47,14 +47,18 @@ async function send(url, body, what) {
   }
 }
 
-function upload(files) {
+let waiting = null; // pictures that were sent before their kind was chosen
+async function upload(files) {
   files = [...files].filter(f => !f.name.startsWith("."));
   if (!files.length) return;
+  waiting = null;
   const form = new FormData();
   for (const f of files) form.append("files", f, f.webkitRelativePath || f.name);
   form.append("picture_type", $("#kind").value);
-  send("/api/scans", form, files.length === 1 ? "Reading " + files[0].name : `Reading ${files.length} files`);
+  await send("/api/scans", form, files.length === 1 ? "Reading " + files[0].name : `Reading ${files.length} files`);
+  if (!$("#kind").value && !$("#start").hidden) { waiting = files; $("#kind").focus(); }
 }
+$("#kind").onchange = () => { if (waiting && $("#kind").value) upload(waiting); };
 
 async function dropped(items) {
   const out = [];
@@ -102,7 +106,7 @@ async function open(data) {
   $("#notes").textContent = data.notes.join(" ");
   $("#series").hidden = data.scans.length < 2;
   $("#series").replaceChildren(...data.scans.map((s, i) => el("button", { type: "button", role: "tab", onclick: () => pick(i) },
-    el("b", { textContent: s.name }), `${KIND[s.modality]}: ${s.answer ? s.answer.label : "not read"}`)));
+    el("b", { textContent: s.name }), `${KIND[s.modality]}${s.plane !== "unknown" && s.modality !== "XR" ? ", " + s.plane : ""}: ${s.answer ? s.answer.label : "not read"}`)));
   show("reading");
   pick(0);
   $("#viewer").focus({ preventScroll: true });
@@ -194,7 +198,7 @@ function describe(s) {
     agrees: `The file's own tag, “${s.tag.tag}”, fits this answer.`,
     differs: `The file's own tag says “${s.tag.tag}”, which does not match. Tags are typed at the scanner and are often wrong.`,
     missing: "The file has no body part tag, so the picture is the only evidence.",
-    unknown: `The file's own tag, “${s.tag.tag}”, does not name one of the body parts Landmark knows.`,
+    unknown: `The file's own tag, “${s.tag.tag}”, does not name one of the body parts this model knows.`,
   }[s.tag.state];
   const facts = el("dl", { className: "facts" });
   const add = (k, v) => { if (v != null && v !== "") facts.append(el("dt", { textContent: k }), el("dd", { textContent: v })); };

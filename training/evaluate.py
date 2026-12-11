@@ -4,8 +4,9 @@ python training/evaluate.py --results results --images <folder of PNGs>
 
 For each modality it writes results/<MOD>/metrics.json and the figures, and it adds the calibration, the review
 threshold and the slice-order model to the JSON file the app reads. All three are fitted on training patients only.
-The confidence and the threshold use the predictions for data sources that were left out of training, because scans
-from an unfamiliar hospital are what the app will meet. They change how sure the model says it is, never its answer.
+The confidence and the threshold use two held-out predictions for every training patient: one from a model that knew
+the patient's data source and one from a model that did not, because the app will meet both familiar and unfamiliar
+hospitals. They change how sure the model says it is, never its answer.
 """
 import argparse
 import json
@@ -81,7 +82,7 @@ def scans(d, probs, classes):
     for uid, g in d.assign(row=range(len(d))).sort_values("slice_frac").groupby("SeriesInstanceUID"):
         p = probs[g.row]
         rows.append(dict(uid=uid, patient=g.PatientID.iloc[0], truth=scan_label(g.label.to_numpy(), {c: c for c in classes}),
-                         pred=scan_label(p.argmax(1), dict(enumerate(classes))), conf=float(p.max(1).mean())))
+                         pred=scan_label(p.argmax(1), dict(enumerate(classes))), conf=round(float(p.max(1).mean()), 2)))  # whole percent, as the app shows it
     return pd.DataFrame(rows)
 
 
@@ -159,12 +160,44 @@ def run(mod, res, man, images):
 
     # Confidence and review threshold: the lowest confidence at which the accepted scans are at least 97% right
     new = (P.kind == "unseen_collection").to_numpy()
-    ref = new if new.any() else cv
+    P.loc[new, "SeriesInstanceUID"] += "/new"  # the same scan is in cv too: keep the two apart
+    ref = cv | new
     q, y = answers(ref), P.label[ref].map(k).to_numpy()
     ct = float(min(np.geomspace(0.5, 5, 200), key=lambda t: -np.log(soften(q, t)[np.arange(len(y)), y] + 1e-9).mean()))
     final = lambda m: soften(answers(m), ct)
     s = scans(P[ref].reset_index(drop=True), final(ref), classes)
-    thr = next((t for t in np.arange(0.40, 0.99, 0.01) if (a := s[s.conf >= t]).shape[0] and (a.truth == a.pred).mean() >= 0.97), 0.95)
+    thr = next((t for t in np.arange(40, 99) / 100 if (a := s[s.conf >= t]).shape[0] and (a.truth == a.pred).mean() >= 0.97), 0.95)
+
+    # Fewer than five slices: no or few neighbours to lean on, so the confidence needs its own setting. A scan of n slices is
+    # imitated with n of the five, and n = 1 treats every slice as a scan of its own.
+    def short(mask, n):
+        d = P[mask].assign(prob=list(prob[mask])).sort_values(["SeriesInstanceUID", "slice_frac"])
+        place = d.groupby("SeriesInstanceUID").cumcount()
+        if n == 1:
+            d["SeriesInstanceUID"] = d.SeriesInstanceUID + "/" + place.astype(str)
+        else:
+            d = d[place.isin({2: [1, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4]}[n])]
+        d = d.reset_index(drop=True)
+        q = np.stack(d.prob)
+        if use and n > 1:
+            for _, g in d.groupby("SeriesInstanceUID"):
+                q[g.index] = smooth(q[g.index], trans, prior)
+        return d, q
+    by_count, single = {}, {}
+    for n in (1, 2, 3, 4):
+        d, q = short(ref, n)
+        y = d.label.map(k).to_numpy()
+        t_ = float(min(np.geomspace(0.5, 5, 200), key=lambda t: -np.log(soften(q, t)[np.arange(len(y)), y] + 1e-9).mean()))
+        s = scans(d, soften(q, t_), classes)
+        h = next((t for t in np.arange(40, 99) / 100 if (a := s[s.conf >= t]).shape[0] and (a.truth == a.pred).mean() >= 0.97), 0.95)
+        by_count[str(n)] = dict(confidence_temperature=round(t_, 3), review_threshold=round(float(h), 2))
+        if te.any():
+            d, q = short(te, n)
+            s = scans(d, soften(q, t_), classes)
+            ok, kept = (s.truth == s.pred).to_numpy(float), s[s.conf >= h]
+            single[str(n)] = dict(scans=len(s), accuracy=round(float(ok.mean()), 3), mean_confidence=round(float(s.conf.mean()), 3), ece=round(ece(s.conf.to_numpy(), ok), 3), threshold=round(float(h), 2),
+                                  sent_to_review=round(1 - len(kept) / len(s), 3), accuracy_when_accepted=round(float((kept.truth == kept.pred).mean()), 3))
+            print(f"{mod} test with {n} slice(s): {single[str(n)]}, confidence temperature {t_:.2f}")
 
     for name, m in (("cross_validation", cv), ("unseen_collection", new), ("test", te)):
         if not m.any():
@@ -197,8 +230,10 @@ def run(mod, res, man, images):
                 by_source.to_csv(out / "unseen_sources.csv", index=False)
             s.to_csv(out / "test_scans.csv", index=False)
             d.assign(pred=p, conf=q.max(1).round(4))[["png", "SeriesInstanceUID", "label", "label_source", "pred", "conf"]].to_csv(out / "test_slices.csv", index=False)
+    if "test" in res_:
+        res_["test"]["fewer_slices"] = single
     (out / "metrics.json").write_text(json.dumps(dict(model={k_: meta[k_] for k_ in ("backbone", "backbone_scores", "image_size", "epochs", "train_images", "train_patients", "minutes") if k_ in meta}, **res_), indent=2))
-    meta.update(review_threshold=round(float(thr), 2), smoothing=bool(use), confidence_temperature=round(ct, 3), transitions=trans.round(5).tolist(), prior=prior.round(5).tolist(),
+    meta.update(review_threshold=round(float(thr), 2), smoothing=bool(use), confidence_temperature=round(ct, 3), confidence_by_slices=by_count, transitions=trans.round(5).tolist(), prior=prior.round(5).tolist(),
                 test_scan_macro_f1=res_["test"]["scan_macro_f1"] if "test" in res_ else None)
     (out / f"{mod.lower()}.json").write_text(json.dumps(meta, indent=2))
     for n_, r in res_.items():

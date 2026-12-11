@@ -89,8 +89,8 @@ def run(files, kind):
 
 
 @app.post("/api/scans")
-def upload(files: list[UploadFile] = File(...), picture_type: str = Form("XR")):
-    if picture_type not in (scans.CT, scans.MR, scans.XR):
+def upload(files: list[UploadFile] = File(...), picture_type: str = Form("")):
+    if picture_type and picture_type not in (scans.CT, scans.MR, scans.XR):
         raise HTTPException(422, "picture_type must be CT, MR or XR.")
     if sum(f.size or 0 for f in files) > MAX_UPLOAD:
         raise HTTPException(413, "This upload is larger than 1 GB. Upload one scan at a time.")

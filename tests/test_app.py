@@ -1,6 +1,6 @@
 """Run inside the container, so the same decoders are used as in the app:
 
-docker compose run --rm --user root -v ./tests:/srv/tests landmark sh -c "pip install -q pytest httpx && python -m pytest -q tests"
+docker compose run --rm --user root -v ./tests:/srv/tests app sh -c "pip install -q pytest httpx && python -m pytest -q tests"
 """
 import io
 import zipfile
@@ -99,6 +99,27 @@ def test_zip_and_picture_give_an_answer():
     Image.new("L", (50, 80), 90).save(png, "PNG")
     r = client.post("/api/scans", files={"files": ("a.png", png.getvalue())}, data={"picture_type": "CT"}).json()
     assert r["scans"][0]["slices_total"] == 1 and r["scans"][0]["answer"]["label"]
+
+
+@pytest.mark.skipif("CT" not in models, reason="no CT model in this build")
+def test_pictures_take_their_kind_from_the_dicom_files_beside_them():
+    png = io.BytesIO()
+    Image.new("L", (50, 80), 90).save(png, "PNG")
+    noise = dicom(0, pixels=np.random.randint(900, 1300, (64, 64)))
+    both = client.post("/api/scans", files=[("files", ("a.png", png.getvalue())), ("files", ("0.dcm", noise))]).json()["scans"]
+    assert [s["modality"] for s in both] == ["CT", "CT"] and not any("error" in s for s in both)
+    alone = client.post("/api/scans", files={"files": ("a.png", png.getvalue())})
+    assert alone.status_code == 422 and "Choose" in alone.json()["detail"]
+
+
+@pytest.mark.parametrize("name", sorted(models))
+def test_single_pictures_have_their_own_confidence(name):
+    m = models[name]
+    if "confidence_by_slices" not in m.info:
+        pytest.skip("this model has one setting for all scans")
+    sure = np.full((1, len(m.classes)), 0.0)
+    sure[0, 0] = 6.0
+    assert m.probabilities(sure, 1).max() > 0.9 > m.probabilities(sure, 5).max()
 
 
 @pytest.mark.parametrize("sample", client.get("/api/samples").json(), ids=lambda s: s["id"])

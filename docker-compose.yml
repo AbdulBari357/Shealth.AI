@@ -1,5 +1,5 @@
 services:
-  landmark:
+  app:
     build: .
     ports:
       - "${PORT:-8000}:8000"

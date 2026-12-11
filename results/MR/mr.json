@@ -25,7 +25,7 @@
   "test_images": 327,
   "test_patients": 66,
   "minutes": 53.8,
-  "review_threshold": 0.88,
+  "review_threshold": 0.9,
   "smoothing": true,
   "transitions": [
     [
@@ -140,5 +140,23 @@
     0.10742
   ],
   "test_scan_macro_f1": 0.971,
-  "confidence_temperature": 2.836
+  "confidence_temperature": 2.497,
+  "confidence_by_slices": {
+    "1": {
+      "confidence_temperature": 1.177,
+      "review_threshold": 0.93
+    },
+    "2": {
+      "confidence_temperature": 1.892,
+      "review_threshold": 0.9
+    },
+    "3": {
+      "confidence_temperature": 2.124,
+      "review_threshold": 0.91
+    },
+    "4": {
+      "confidence_temperature": 2.33,
+      "review_threshold": 0.92
+    }
+  }
 }

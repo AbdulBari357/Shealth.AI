@@ -30,12 +30,12 @@
     ],
     "scan_accuracy": 0.962,
     "scan_macro_f1_neck_spine_merged": 0.969,
-    "ece": 0.025,
+    "ece": 0.013,
     "ece_before_calibration": 0.04,
     "review": {
       "threshold": 0.88,
-      "sent_to_review": 0.115,
-      "accuracy_when_accepted": 0.983
+      "sent_to_review": 0.084,
+      "accuracy_when_accepted": 0.978
     },
     "label_sources": {
       "ai": 4041
@@ -109,12 +109,12 @@
     ],
     "scan_accuracy": 0.935,
     "scan_macro_f1_neck_spine_merged": 0.947,
-    "ece": 0.014,
+    "ece": 0.015,
     "ece_before_calibration": 0.027,
     "review": {
       "threshold": 0.88,
-      "sent_to_review": 0.178,
-      "accuracy_when_accepted": 0.972
+      "sent_to_review": 0.131,
+      "accuracy_when_accepted": 0.965
     },
     "label_sources": {
       "ai": 4041
@@ -188,12 +188,12 @@
     ],
     "scan_accuracy": 0.898,
     "scan_macro_f1_neck_spine_merged": 0.9,
-    "ece": 0.034,
+    "ece": 0.035,
     "ece_before_calibration": 0.032,
     "review": {
       "threshold": 0.88,
-      "sent_to_review": 0.085,
-      "accuracy_when_accepted": 0.944
+      "sent_to_review": 0.051,
+      "accuracy_when_accepted": 0.929
     },
     "label_sources": {
       "hand": 287
@@ -246,6 +246,44 @@
         "recall": 0.8,
         "f1": 0.862,
         "images": 35
+      }
+    },
+    "fewer_slices": {
+      "1": {
+        "scans": 287,
+        "accuracy": 0.913,
+        "mean_confidence": 0.949,
+        "ece": 0.036,
+        "threshold": 0.91,
+        "sent_to_review": 0.084,
+        "accuracy_when_accepted": 0.958
+      },
+      "2": {
+        "scans": 59,
+        "accuracy": 0.881,
+        "mean_confidence": 0.94,
+        "ece": 0.088,
+        "threshold": 0.93,
+        "sent_to_review": 0.153,
+        "accuracy_when_accepted": 0.9
+      },
+      "3": {
+        "scans": 59,
+        "accuracy": 0.915,
+        "mean_confidence": 0.929,
+        "ece": 0.095,
+        "threshold": 0.87,
+        "sent_to_review": 0.153,
+        "accuracy_when_accepted": 0.92
+      },
+      "4": {
+        "scans": 59,
+        "accuracy": 0.915,
+        "mean_confidence": 0.938,
+        "ece": 0.052,
+        "threshold": 0.93,
+        "sent_to_review": 0.254,
+        "accuracy_when_accepted": 0.955
       }
     }
   }

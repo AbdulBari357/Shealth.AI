@@ -5,8 +5,8 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
-RUN useradd --no-create-home landmark
-USER landmark
+RUN useradd --no-create-home app
+USER app
 
 EXPOSE 8000
 HEALTHCHECK --interval=10s --timeout=5s --start-period=30s CMD ["python", "-c", "import json, urllib.request as u; assert json.load(u.urlopen('http://localhost:8000/api/health'))['ok']"]

@@ -16,6 +16,7 @@ from pydicom.pixels import apply_modality_lut, apply_voi_lut
 CT_WINDOWS = [(-600, 1500), (40, 400), (400, 1800)]  # (centre, width): lung, soft tissue, bone
 CT, MR, XR = "CT", "MR", "XR"
 KIND = {"CT": CT, "MR": MR, "CR": XR, "DX": XR, "DR": XR, "RG": XR, "XR": XR, "XA": XR, "RF": XR}
+ASK_KIND = "JPG and PNG files do not say what kind of scan they show. Choose X-rays, CT or MRI under the upload box and the reading starts."
 MAX_UNZIPPED = 3 * 1024 ** 3
 
 
@@ -132,8 +133,9 @@ def picture_scan(name, im, modality):
 
 
 def read(files, picture_modality):
-    """Return (scans, notes). picture_modality is what plain JPG and PNG files are, since they do not say."""
-    series, scans, skipped = defaultdict(list), [], Counter()
+    """Return (scans, notes). picture_modality is what plain JPG and PNG files are, since they do not say. When it is
+    empty, they are taken to be the same kind as the DICOM files they came with."""
+    series, scans, pictures, skipped = defaultdict(list), [], [], Counter()
     for name, data in unpack(files):
         try:
             ds = pydicom.dcmread(io.BytesIO(data), force=data[128:132] != b"DICM" and name.lower().endswith((".dcm", ".ima")))
@@ -149,7 +151,7 @@ def read(files, picture_modality):
         try:
             im = Image.open(io.BytesIO(data))
             im.load()
-            scans.append(picture_scan(name, im, picture_modality))
+            pictures.append((name, im))
         except Exception:
             skipped["not DICOM, JPG or PNG"] += 1
     for slices in series.values():
@@ -157,6 +159,12 @@ def read(files, picture_modality):
         # X-ray views share a series but are separate pictures
         for group in ([s] for s in slices) if kind == XR else [slices]:
             scans.append(dicom_scan(group, kind))
+    if pictures and not picture_modality:
+        kinds = {s.modality for s in scans}
+        if len(kinds) != 1:
+            raise Problem(ASK_KIND)
+        picture_modality = kinds.pop()
+    scans += [picture_scan(name, im, picture_modality) for name, im in pictures]
     notes = [f"Skipped {n} file{'s' if n > 1 else ''} {why}." for why, n in skipped.items()]
     if not scans:
         raise Problem("No readable scan was found. Upload DICOM files, a ZIP of them, or JPG and PNG images." + (" " + " ".join(notes) if notes else ""))

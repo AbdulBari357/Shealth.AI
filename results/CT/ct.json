@@ -119,5 +119,23 @@
     0.07138
   ],
   "test_scan_macro_f1": 0.903,
-  "confidence_temperature": 1.914
+  "confidence_temperature": 1.785,
+  "confidence_by_slices": {
+    "1": {
+      "confidence_temperature": 1.124,
+      "review_threshold": 0.91
+    },
+    "2": {
+      "confidence_temperature": 1.45,
+      "review_threshold": 0.93
+    },
+    "3": {
+      "confidence_temperature": 1.518,
+      "review_threshold": 0.87
+    },
+    "4": {
+      "confidence_temperature": 1.765,
+      "review_threshold": 0.93
+    }
+  }
 }
