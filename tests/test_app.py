@@ -6,6 +6,7 @@ import io
 import zipfile
 
 import numpy as np
+import pydicom
 import pytest
 from fastapi.testclient import TestClient
 from PIL import Image
@@ -110,6 +111,41 @@ def test_pictures_take_their_kind_from_the_dicom_files_beside_them():
     assert [s["modality"] for s in both] == ["CT", "CT"] and not any("error" in s for s in both)
     alone = client.post("/api/scans", files={"files": ("a.png", png.getvalue())})
     assert alone.status_code == 422 and "Choose" in alone.json()["detail"]
+
+
+def test_empty_scan_gets_no_answer():
+    s = client.post("/api/scans", files={"files": ("0.dcm", dicom(0, pixels=np.zeros((64, 64))))}).json()["scans"][0]
+    assert "answer" not in s and "empty" in s["error"]
+
+
+def test_multi_frame_file_is_sorted_and_uses_its_own_scale():
+    frames = []
+    for z in (4, 0, 2, 0):  # out of order, and the slice at 0 comes twice
+        f, o, at, v = Dataset(), Dataset(), Dataset(), Dataset()
+        o.ImageOrientationPatient, at.ImagePositionPatient, v.RescaleSlope, v.RescaleIntercept = [1, 0, 0, 0, 1, 0], [0, 0, z], 1, -1000
+        f.PlaneOrientationSequence, f.PlanePositionSequence, f.PixelValueTransformationSequence = [o], [at], [v]
+        frames.append(f)
+    d = pydicom.dcmread(io.BytesIO(dicom()))
+    for k in ("ImageOrientationPatient", "ImagePositionPatient", "RescaleSlope", "RescaleIntercept"):
+        delattr(d, k)
+    d.NumberOfFrames, d.PerFrameFunctionalGroupsSequence = 4, frames
+    d.PixelData = np.stack([np.full((64, 64), 1000 + 40 * z, np.uint16) for z in (4, 0, 2, 0)]).tobytes()
+    buf = io.BytesIO()
+    d.save_as(buf, enforce_file_format=True)
+    s = only([("a.dcm", buf.getvalue())])
+    assert (s.count, s.plane) == (3, "axial")
+    assert [round(float(s.get(i)[0, 0, 1] * 400 - 160)) for i in range(3)] == [0, 80, 160]
+
+
+def test_16_bit_picture_and_zip_inside_zip():
+    buf, inner, outer = io.BytesIO(), io.BytesIO(), io.BytesIO()
+    Image.fromarray(np.arange(4096, dtype=np.uint16).reshape(64, 64)).save(buf, "PNG")
+    with zipfile.ZipFile(inner, "w") as z:
+        z.writestr("a.png", buf.getvalue())
+    with zipfile.ZipFile(outer, "w") as z:
+        z.writestr("inner.zip", inner.getvalue())
+    a = only([("outer.zip", outer.getvalue())], "MR").get(0)
+    assert a[0, 0, 1] == 0 and a[-1, -1, 1] == 1 and 0.45 < a[32, 0, 1] < 0.55
 
 
 @pytest.mark.parametrize("name", sorted(models))

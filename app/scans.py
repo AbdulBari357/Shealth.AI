@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 
 import numpy as np
 import pydicom
-from PIL import Image
+from PIL import Image, ImageOps
 from pydicom.pixels import apply_modality_lut, apply_voi_lut
 
 CT_WINDOWS = [(-600, 1500), (40, 400), (400, 1800)]  # (centre, width): lung, soft tissue, bone
@@ -44,9 +44,8 @@ def pad_square(a):
     return out
 
 
-def unpack(files):
-    """files: list of (name, bytes). Opens ZIP archives and skips system files."""
-    total = 0
+def unpack(files, total=0, inside=0):
+    """files: list of (name, bytes). Opens ZIP archives, also one inside another, and skips system files."""
     for name, data in files:
         if not zipfile.is_zipfile(io.BytesIO(data)):
             yield name, data
@@ -61,7 +60,38 @@ def unpack(files):
                     raise Problem("This archive is larger than 3 GB when unpacked. Upload one scan at a time.")
                 if i.flag_bits & 1:
                     raise Problem("This archive is password protected. Unpack it first, then upload the files.")
-                yield i.filename, z.read(i)
+                data = z.read(i)
+                if inside < 2 and zipfile.is_zipfile(io.BytesIO(data)):
+                    yield from unpack([(i.filename, data)], total, inside + 1)
+                else:
+                    yield i.filename, data
+
+
+def group(h, frame, sequence, item):
+    """A value that multi-frame files keep per frame, or once for all frames."""
+    for where, i in (("PerFrameFunctionalGroupsSequence", frame), ("SharedFunctionalGroupsSequence", 0)):
+        try:
+            v = h[where][i][sequence][0].get(item)
+            if v is not None:
+                return v
+        except (KeyError, IndexError):
+            pass
+    return None
+
+
+def frame_order(h, frames):
+    """Multi-frame files list slices in any order and may repeat them over time. Returns (frame numbers along the scan, orientation)."""
+    o = [group(h, i, "PlaneOrientationSequence", "ImageOrientationPatient") for i in range(frames)]
+    at = [group(h, i, "PlanePositionSequence", "ImagePositionPatient") for i in range(frames)]
+    if any(v is None for v in o + at):
+        return list(range(frames)), orientation(h)
+    o = [tuple(np.round(np.array(v, float), 2)) for v in o]
+    main = Counter(o).most_common(1)[0][0]
+    normal, places = np.cross(main[:3], main[3:]), {}
+    for i in range(frames):
+        if o[i] == main:
+            places.setdefault(round(float(np.dot(normal, np.array(at[i], float))), 1), i)
+    return [places[k] for k in sorted(places)], main
 
 
 def to_pixels(ds, modality, frame=None):
@@ -71,7 +101,8 @@ def to_pixels(ds, modality, frame=None):
     if a.ndim == 3:  # colour image
         a = a[..., :3].mean(-1)
     if modality == CT:
-        hu = apply_modality_lut(a, ds).astype(np.float32)
+        slope, shift = (group(ds, frame or 0, "PixelValueTransformationSequence", k) for k in ("RescaleSlope", "RescaleIntercept"))
+        hu = a.astype(np.float32) * float(slope) + float(shift or 0) if slope is not None else apply_modality_lut(a, ds).astype(np.float32)
         a = np.stack([np.clip((hu - (c - w / 2)) / w, 0, 1) for c, w in CT_WINDOWS], -1)
     else:
         if modality == XR:
@@ -120,15 +151,23 @@ def dicom_scan(slices, modality):
     out = dict(modality=modality, name=text("SeriesDescription") or "Series without a description", tag=text("BodyPartExamined"), details=details)
     frames = int(h.get("NumberOfFrames") or 1)
     if frames > 1:
-        return Scan(**out, count=frames, plane=plane_of(orientation(h)), get=lambda i: to_pixels(h, modality, i))
+        use, main = frame_order(h, frames)
+        return Scan(**out, count=len(use), plane=plane_of(main), get=lambda i: to_pixels(h, modality, use[i]))
     s, main = order(slices)
     return Scan(**out, count=len(s), plane=plane_of(main), get=lambda i: to_pixels(s[i], modality))
 
 
 def picture_scan(name, im, modality):
-    a = np.asarray(im.convert("RGB"), np.float32) / 255
-    if modality != CT:
-        a = np.repeat(a.mean(-1, keepdims=True), 3, -1)
+    im = ImageOps.exif_transpose(im)
+    if im.mode[0] in "IF":  # 16-bit or floating point pictures: use their own range
+        a = np.nan_to_num(np.asarray(im, np.float32))
+        a = np.repeat(((a - a.min()) / (a.max() - a.min() + 1e-6))[..., None], 3, -1)
+    else:
+        a = np.asarray(im.convert("RGB"), np.float32) / 255
+    if modality != CT:  # brightness as for DICOM files, so a dim picture reads the same
+        a = a.mean(-1, keepdims=True)
+        lo, hi = np.percentile(a, [1, 99])
+        a = np.repeat(np.clip((a - lo) / (hi - lo + 1e-6), 0, 1), 3, -1)
     return Scan(modality, name.rsplit("/", 1)[-1], 1, details={"rows": im.height, "columns": im.width}, get=lambda i, a=pad_square(a): a)
 
 
@@ -141,7 +180,9 @@ def read(files, picture_modality):
             ds = pydicom.dcmread(io.BytesIO(data), force=data[128:132] != b"DICM" and name.lower().endswith((".dcm", ".ima")))
             if "PixelData" not in ds:
                 skipped["without an image"] += 1
-            elif str(ds.get("Modality", "")) not in KIND:
+            elif not ds.get("Modality"):
+                skipped["without a scan type"] += 1
+            elif str(ds.Modality) not in KIND:
                 skipped[f"of type {ds.get('Modality', 'unknown')}, which this tool does not read"] += 1
             else:
                 series[str(ds.get("SeriesInstanceUID", name))].append(ds)

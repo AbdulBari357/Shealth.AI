@@ -73,6 +73,10 @@ Two things to know when reading this table:
 
 Figures are in `results/CT` and `results/MR`: confusion matrices, calibration and the most confident mistakes. The app shows them too, under **Test results**.
 
+### Extra check on public scans
+
+We also ran the finished app on 95 more human scans from 36 public collections, none from a patient used for training or testing, plus DICOM files from several scanner makers and pictures from Wikimedia Commons. These have no trusted labels, so this is a check by eye by the AI assistant, not a score. We saw no clearly wrong answer that the app was sure about on the 95 scans, and it sent 14 of them to a person. The check did find faults in how files were read (empty scans, multi-frame files, 16-bit pictures), which are now fixed and covered by tests.
+
 ### Where not to trust it
 
 **CT**
@@ -81,6 +85,7 @@ Figures are in `results/CT` and `results/MR`: confusion matrices, calibration an
 - Pictures that show several parts at once, such as a head with raised arms beside it. Nine of the 25 wrong test slices were of this kind.
 - Side views. It was right on 86% of these test slices, against 93% of normal cross-sections.
 - Spine scans from an unfamiliar hospital. With our main spine dataset left out of training, only 62% of its slices were right.
+- Anything that is not a person. Test objects and animal scans still get a body part, often with high confidence, because the model has no "none of these" answer.
 
 **MRI**
 
@@ -88,6 +93,7 @@ Figures are in `results/CT` and `results/MR`: confusion matrices, calibration an
 - Front views. It was right on 88% of these test slices, against 98% of cross-sections.
 - Hips against thighs, and lower spine against pelvis. They share bones, and where one ends is a matter of definition.
 - The score itself. An AI assistant made the MRI test labels, so a mistake it shares with the model would not show up here.
+- Anything that is not a person. Test objects and animal scans still get a body part, often with high confidence, because the model has no "none of these" answer.
 
 ## How it works
 
