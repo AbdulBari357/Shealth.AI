@@ -5,6 +5,7 @@
   --film: #050c0b; --film-2: #16302c; --film-text: #b3c9c4; --beam: #2fe0d6; --alert: #a8321a; --alert-tint: #fcebe6;
   --Head: #2f6db5; --Neck: #1a7f93; --Thorax: #12765f; --Abdomen: #5f7c22; --Pelvis: #a06a1c; --Extremity: #b0533a; --Spine: #6a5bb0; --Breast: #a94f86; --Several: #5d6f6b;
   --Chest: var(--Thorax); --Skull: var(--Head); --Shoulder: var(--Breast); --Hand: var(--Extremity); --Knee: var(--Pelvis); --Foot: var(--Abdomen);
+  --Arm: #8a5a2e; --Leg: #4e6a8f; --Other: var(--Several);
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }

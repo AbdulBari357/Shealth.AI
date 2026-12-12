@@ -168,6 +168,7 @@ def picture_scan(name, im, modality):
         a = a.mean(-1, keepdims=True)
         lo, hi = np.percentile(a, [1, 99])
         a = np.repeat(np.clip((a - lo) / (hi - lo + 1e-6), 0, 1), 3, -1)
+    a = a.astype(np.float32)  # the percentiles are 64-bit and would double the memory of a large picture
     return Scan(modality, name.rsplit("/", 1)[-1], 1, details={"rows": im.height, "columns": im.width}, get=lambda i, a=pad_square(a): a)
 
 

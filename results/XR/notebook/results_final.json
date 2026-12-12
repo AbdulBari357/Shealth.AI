@@ -1,0 +1,87 @@
+{
+  "model": "xray_model_v3.pth",
+  "review_threshold": 0.8,
+  "temperature": 1.8755364418029785,
+  "summary": [
+    {
+      "test set": "Internal (UNIFESP, unseen patients) \u2013 original labels",
+      "images": 234,
+      "accuracy": 0.906,
+      "macro-F1": 0.846,
+      "macro-F1 body parts": 0.869
+    },
+    {
+      "test set": "Internal \u2013 6 wrong labels corrected",
+      "images": 234,
+      "accuracy": 0.932,
+      "macro-F1": 0.87,
+      "macro-F1 body parts": 0.889
+    },
+    {
+      "test set": "External (Mendeley, unseen source) \u2013 strict",
+      "images": 1025,
+      "accuracy": 0.447,
+      "macro-F1": 0.457,
+      "macro-F1 body parts": 0.457
+    },
+    {
+      "test set": "External (Mendeley) \u2013 fair",
+      "images": 1025,
+      "accuracy": 0.828,
+      "macro-F1": NaN,
+      "macro-F1 body parts": NaN
+    }
+  ],
+  "external_per_class": [
+    {
+      "cls": "Chest",
+      "images": 353,
+      "strict_acc": 0.779,
+      "fair_acc": 0.779,
+      "most_common_answer": "Chest"
+    },
+    {
+      "cls": "Hand",
+      "images": 99,
+      "strict_acc": 0.374,
+      "fair_acc": 0.889,
+      "most_common_answer": "Arm"
+    },
+    {
+      "cls": "Leg",
+      "images": 151,
+      "strict_acc": 0.06,
+      "fair_acc": 0.801,
+      "most_common_answer": "Foot"
+    },
+    {
+      "cls": "Pelvis",
+      "images": 246,
+      "strict_acc": 0.049,
+      "fair_acc": 0.976,
+      "most_common_answer": "Spine"
+    },
+    {
+      "cls": "Skull",
+      "images": 85,
+      "strict_acc": 0.729,
+      "fair_acc": 0.729,
+      "most_common_answer": "Skull"
+    },
+    {
+      "cls": "Spine",
+      "images": 91,
+      "strict_acc": 0.692,
+      "fair_acc": 0.692,
+      "most_common_answer": "Spine"
+    }
+  ],
+  "internal_mistakes_caught_pct": 81.2,
+  "external_fair_mistakes_caught_pct": 96.6,
+  "teeth": {
+    "images": 231,
+    "flagged_pct": 100.0,
+    "answered_other_pct": 93.9
+  },
+  "test_label_corrections": 6
+}

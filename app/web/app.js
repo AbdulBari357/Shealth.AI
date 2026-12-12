@@ -7,6 +7,7 @@ function el(tag, props = {}, ...kids) {
 }
 const pct = x => Math.round(x * 100) + "%";
 const colour = label => `var(--${label}, var(--Several))`;
+const title = label => ({ Several: "Several parts", Other: "Not a standard view" }[label] || label);
 const listed = a => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a.at(-1));
 const KIND = { CT: "CT", MR: "MRI", XR: "X-ray" };
 const WINDOWS = ["Lung", "Soft tissue", "Bone"];
@@ -24,7 +25,7 @@ const BODY = {
   Head: '<path d="M100 8c18 0 26 14 25 30-1 16-11 29-25 29S76 54 75 38C74 22 82 8 100 8z"/>',
   Spine: Array.from({ length: 15 }, (_, i) => `<rect x="93" y="${70 + i * 12}" width="14" height="9" rx="2.5"/>`).join(""),
 };
-const SAME = { Chest: "Thorax", Skull: "Head", Shoulder: "Extremity", Hand: "Extremity", Knee: "Extremity", Foot: "Extremity" };
+const SAME = { Chest: "Thorax", Skull: "Head", Shoulder: "Extremity", Hand: "Extremity", Knee: "Extremity", Foot: "Extremity", Arm: "Extremity", Leg: "Extremity" };
 function body(parts = []) {
   const on = parts.map(p => SAME[p] || p), box = el("div");
   box.innerHTML = `<svg class="body" viewBox="20 4 160 448" aria-hidden="true">${Object.entries(BODY).filter(([k]) => k !== "Breast" || on.includes(k))
@@ -144,7 +145,7 @@ async function open(data) {
   $("#notes").textContent = data.notes.join(" ");
   $("#series").hidden = data.scans.length < 2;
   $("#series").replaceChildren(...data.scans.map((s, i) => el("button", { type: "button", role: "tab", onclick: () => pick(i) },
-    el("b", { textContent: s.name }), `${KIND[s.modality]}${s.plane !== "unknown" && s.modality !== "XR" ? ", " + s.plane : ""}: ${s.answer ? s.answer.label : "not read"}`)));
+    el("b", { textContent: s.name }), `${KIND[s.modality]}${s.plane !== "unknown" && s.modality !== "XR" ? ", " + s.plane : ""}: ${s.answer ? title(s.answer.label) : "not read"}`)));
   show("reading");
   pick(0);
   $("#viewer").focus({ preventScroll: true });
@@ -231,12 +232,14 @@ function describe(s) {
   if (s.error) return box.replaceChildren(el("div", {}, el("h1", { textContent: "Not read" }), el("p", { className: "lead", textContent: s.error })));
   const a = s.answer, d = s.details, low = x => x.map(v => v.toLowerCase()), also = a.covers.filter(c => c !== a.label);
   const lead = a.label === "Several" ? (a.covers.length ? `This scan runs across ${listed(low(a.covers))}.` : "One picture shows more than one body part.")
+    : a.label === "Other" ? "This X-ray does not look like a standard view of one body part. It may show several parts, an unusual position or something else, so a person should look at it."
     : also.length ? `Mostly ${a.label.toLowerCase()}. It also shows ${listed(low(also))}.` : "";
   const tag = {
     agrees: `The file's own tag, “${s.tag.tag}”, fits this answer.`,
     differs: `The file's own tag says “${s.tag.tag}”, which does not match. Tags are typed at the scanner and are often wrong.`,
     missing: "The file has no body part tag, so the picture is the only evidence.",
     unknown: `The file's own tag, “${s.tag.tag}”, does not name one of the body parts this model knows.`,
+    unchecked: `The file's own tag says “${s.tag.tag}”. It was not compared, because the picture is not a standard view.`,
   }[s.tag.state];
   const facts = el("dl", { className: "facts" });
   const add = (k, v) => { if (v != null && v !== "") facts.append(el("dt", { textContent: k }), el("dd", { textContent: v })); };
@@ -248,12 +251,13 @@ function describe(s) {
   add("Slice thickness", d.thickness_mm ? d.thickness_mm + " mm" : null);
   add("Scanner", d.manufacturer);
   box.replaceChildren(
-    el("div", { className: "found" }, el("div", {}, el("h1", { textContent: a.label === "Several" ? "Several parts" : a.label }), lead ? el("p", { className: "lead", textContent: lead }) : null),
+    el("div", { className: "found" }, el("div", {}, el("h1", { textContent: title(a.label) }), lead ? el("p", { className: "lead", textContent: lead }) : null),
       body(a.label === "Several" ? a.covers : [a.label])),
     el("div", { className: "verdict" + (a.review ? " review" : "") },
       el("b", { textContent: a.review ? "A person should check this one" : "No check needed" }),
       el("div", { className: "meter" }, el("i", { style: `width:${a.confidence * 100}%` }), el("span", { style: `left:${a.threshold * 100}%` })),
-      a.review ? `The model is ${pct(a.confidence)} sure. Below ${pct(a.threshold)} it asks for help instead of guessing.` : `The model is ${pct(a.confidence)} sure. Below ${pct(a.threshold)} it would ask for a check.`),
+      a.label === "Other" ? "Pictures that are not a standard view always go to a person."
+      : a.review ? `The model is ${pct(a.confidence)} sure. Below ${pct(a.threshold)} it asks for help instead of guessing.` : `The model is ${pct(a.confidence)} sure. Below ${pct(a.threshold)} it would ask for a check.`),
     el("section", {}, el("h2", { textContent: "How the evidence splits" }), el("ul", { className: "scores" }, ...a.scores.map(x =>
       el("li", {}, x.label, el("span", {}, el("i", { style: `width:${x.share * 100}%` })), el("em", { textContent: pct(x.share) }))))),
     el("section", {}, el("h2", { textContent: "What the file says" }), el("p", { textContent: tag })),
@@ -280,26 +284,28 @@ async function showResults() {
 }
 
 function modality(m, r, meta, trust) {
-  const t = r.test, out = r.unseen_collection, f2 = x => x.toFixed(2), hand = t.label_sources.hand || 0;
+  const t = r.test, out = r.unseen_collection, ext = r.external, f2 = x => x.toFixed(2), hand = t.label_sources.hand || 0;
+  const xr = m === "XR", unit = xr ? "pictures" : "scans";
   const img = (f, cap) => el("figure", {}, el("img", { src: `/results/${m}/${f}`, alt: cap, loading: "lazy" }), el("figcaption", { textContent: cap }));
   const big = (v, text) => el("div", {}, el("b", { textContent: v }), el("span", { textContent: text }));
   const rows = meta && [["The body part tag", meta.tag], ["Image size, spacing and thickness", meta.numbers], ["All file details and the description", meta.all], ["The pictures", meta.image_model_same_scans]].filter(x => x[1]);
   return el("section", { className: "mod" },
     el("div", { className: "headline" }, el("h2", { textContent: KIND[m] }),
-      big(f2(t.scan_macro_f1), `average F1 per scan, on ${t.scans} scans. Likely between ${f2(t.scan_macro_f1_95[0])} and ${f2(t.scan_macro_f1_95[1])}`),
-      big(f2(t.slice_macro_f1), `average F1 per slice, on ${t.images} slices`),
+      big(f2(t.scan_macro_f1), `average F1 per ${xr ? "picture" : "scan"}, on ${t.scans} ${unit}. Likely between ${f2(t.scan_macro_f1_95[0])} and ${f2(t.scan_macro_f1_95[1])}`),
+      xr ? null : big(f2(t.slice_macro_f1), `average F1 per slice, on ${t.images} slices`),
       out ? big(f2(out.slice_macro_f1), "average F1 per slice on data sources left out of training") : null,
-      big(pct(t.review.sent_to_review), `of test scans sent to a person. The rest were right ${pct(t.review.accuracy_when_accepted ?? 0)} of the time`)),
+      ext ? big(pct(ext.accuracy_fair), `right on ${ext.images} X-rays from a source never used in training, when a neighbouring part counts. ${pct(ext.accuracy_strict)} with that source's own names`) : null,
+      big(pct(t.review.sent_to_review), `of test ${unit} sent to a person. The rest were right ${pct(t.review.accuracy_when_accepted ?? 0)} of the time`)),
     el("div", { className: "pair" },
       el("div", {}, el("h3", { textContent: "F1 for each body part" }), el("ul", { className: "parts" }, ...Object.entries(t.per_class).map(([k, v]) =>
-        el("li", {}, k, el("span", { className: "track" }, el("i", { style: `width:${v.f1 * 100}%` })), el("em", { textContent: f2(v.f1) }), el("span", { className: "quiet small", textContent: v.images + " slices" }))))),
+        el("li", {}, k, el("span", { className: "track" }, el("i", { style: `width:${v.f1 * 100}%` })), el("em", { textContent: f2(v.f1) }), el("span", { className: "quiet small", textContent: `${v.images} ${xr ? "pictures" : "slices"}` }))))),
       rows ? el("div", {}, el("h3", { textContent: "Could the file's details do the job alone?" }),
         el("table", {}, el("thead", {}, el("tr", {}, ...["Answer based on", "F1", "Correct"].map(x => el("th", { textContent: x })))),
           el("tbody", {}, ...rows.map(([k, v]) => el("tr", {}, el("td", { textContent: k }), el("td", { textContent: f2(v.macro_f1) }), el("td", { textContent: pct(v.accuracy) }))))),
-        el("p", { className: "quiet small", textContent: `Compared on the same ${meta.test_scans} test scans that came as DICOM files.` })) : null),
+        el("p", { className: "quiet small", textContent: `Compared on the same ${meta.test_scans} test ${unit} that came as DICOM files.` })) : null),
     trust.length ? el("div", {}, el("h3", { textContent: "Where not to trust it" }), el("ul", { className: "trust" }, ...trust.map(x => el("li", { textContent: x })))) : null,
     el("div", { className: "pair" }, img("confusion_scans.png", "Each row is the true body part, each column the model's answer"), img("calibration.png", "Dots on the dashed line mean the confidence matches how often the model is right")),
     img("failures.png", "The mistakes the model was most sure about"),
-    el("p", { className: "quiet small", textContent: hand === t.images ? "Test labels were made by a team member, not by a radiologist." : hand ? `Test labels: ${hand} slices by a team member, ${t.images - hand} by an AI assistant, none by a radiologist.` : "Test labels were made by an AI assistant, not by a radiologist." }));
+    el("p", { className: "quiet small", textContent: t.label_note ? t.label_note : hand === t.images ? "Test labels were made by a team member, not by a radiologist." : hand ? `Test labels: ${hand} slices by a team member, ${t.images - hand} by an AI assistant, none by a radiologist.` : "Test labels were made by an AI assistant, not by a radiologist." }));
 }
 route();

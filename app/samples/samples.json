@@ -76,5 +76,53 @@
   "licence": "CC BY 4.0",
   "series": "1.3.6.1.4.1.14519.5.2.1.2103.7008.245597973395044183633194931442",
   "kept": "all slices"
+ },
+ {
+  "id": "xr-chest",
+  "file": "xr-chest.png",
+  "thumb": "xr-chest.jpg",
+  "modality": "XR",
+  "title": "X-ray, chest",
+  "note": "The most common X-ray",
+  "source": "UNIFESP X-ray Body Part Classifier (Kaggle), a test patient",
+  "licence": "CC BY-NC-SA 4.0",
+  "series": "1.2.826.0.1.3680043.8.498.77394718572820298319113935685771312236",
+  "kept": "the 256 px picture used for testing"
+ },
+ {
+  "id": "xr-skull",
+  "file": "xr-skull.zip",
+  "thumb": "xr-skull.jpg",
+  "modality": "XR",
+  "title": "X-ray, skull",
+  "note": "No body part tag in the file",
+  "source": "UNIFESP X-ray Body Part Classifier (Kaggle), a test patient",
+  "licence": "CC BY-NC-SA 4.0",
+  "series": "1.2.826.0.1.3680043.8.498.10950440235762027870830738147373259538",
+  "kept": "the original DICOM file"
+ },
+ {
+  "id": "xr-elbow",
+  "file": "xr-elbow.zip",
+  "thumb": "xr-elbow.jpg",
+  "modality": "XR",
+  "title": "X-ray, a hard one",
+  "note": "The model should ask for help",
+  "source": "UNIFESP X-ray Body Part Classifier (Kaggle), a test patient",
+  "licence": "CC BY-NC-SA 4.0",
+  "series": "1.2.826.0.1.3680043.8.498.68178124482700344734822346753000091962",
+  "kept": "the original DICOM file"
+ },
+ {
+  "id": "xr-other",
+  "file": "xr-other.png",
+  "thumb": "xr-other.jpg",
+  "modality": "XR",
+  "title": "X-ray, not a standard view",
+  "note": "Several views in one picture",
+  "source": "UNIFESP X-ray Body Part Classifier (Kaggle), a test patient",
+  "licence": "CC BY-NC-SA 4.0",
+  "series": "1.2.826.0.1.3680043.8.498.95340782641544244813774547079103857937",
+  "kept": "the 256 px picture used for testing"
  }
 ]

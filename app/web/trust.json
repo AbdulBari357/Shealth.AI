@@ -1,4 +1,11 @@
 {
+ "XR": [
+  "Pictures that are not a standard view, such as contrast studies of the bladder or scout images. The radiologists labelled 19 test pictures \"Other\"; the model named a body part for 11 of them, often Pelvis, sometimes with high confidence.",
+  "How another hospital names a view. On a public dataset from elsewhere, its \"Leg\" pictures were mostly read as Foot and its \"Pelvis\" pictures as Spine. Those answers fit what the pictures show, but with that dataset's own names only 46% were right.",
+  "Rare body parts. The test set has only 4 arms, 3 legs and 8 pelvises, so their scores could easily be off by a lot. Arms and hands, and elbows in particular, get mixed up.",
+  "Hospitals it has not seen. All training pictures come from one source, the UNIFESP dataset from São Paulo. On the outside dataset, 79% of chests and 77% of skulls were right, against 98% and 100% at home.",
+  "Body parts it never learned. All 231 dental X-rays in the outside dataset went to a person, but that is no promise for every unknown picture."
+ ],
  "CT": [
   "The border between chest and belly. Seven of the 25 wrong test slices were chest read as belly.",
   "Pictures that show several parts at once, such as a head with raised arms beside it. Nine of the 25 wrong test slices were of this kind.",

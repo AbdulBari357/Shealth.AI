@@ -36,7 +36,9 @@ class Model:
 
     The JSON needs "classes". Optional: image_size (256), mean and std (when the network does not normalise by itself),
     temperature (1), confidence_temperature (1, applied last), review_threshold (0.6), smoothing with transitions and prior,
-    confidence_by_slices {"1": {confidence_temperature, review_threshold}, ...} for scans with fewer than five slices.
+    confidence_by_slices {"1": {confidence_temperature, review_threshold}, ...} for scans with fewer than five slices,
+    mirror (true: also look at the mirror image, for networks trained with mirrored pictures),
+    review_labels (answers that always go to a person, such as an "Other" class for unusual pictures).
     """
 
     def __init__(self, modality):
@@ -45,6 +47,7 @@ class Model:
         self.input = self.net.get_inputs()[0].name
         self.classes = self.info["classes"]
         self.size = self.info.get("image_size", 256)
+        self.mirror = self.info.get("mirror", True)
 
     def setting(self, name, default, slices):
         """A picture without neighbours needs its own confidence setting."""
@@ -61,7 +64,7 @@ class Model:
         if "mean" in self.info:
             x = (x - np.array(self.info["mean"], np.float32).reshape(1, -1, 1, 1)) / np.array(self.info["std"], np.float32).reshape(1, -1, 1, 1)
         out = self.net.run(None, {self.input: x})
-        logits = (out[0] + self.net.run(None, {self.input: x[..., ::-1].copy()})[0]) / 2 if mirrored else out[0]
+        logits = (out[0] + self.net.run(None, {self.input: x[..., ::-1].copy()})[0]) / 2 if mirrored and self.mirror else out[0]
         return logits, out[1] if len(out) > 1 else None
 
     def probabilities(self, logits, slices):
@@ -110,7 +113,8 @@ def analyse(model, arrays, positions):
     confidence = float(p.max(1).mean())
     mean = p.mean(0)
     threshold = model.setting("review_threshold", 0.6, len(positions))
-    answer = {"label": label, "confidence": round(confidence, 3), "review": round(confidence, 2) < threshold, "threshold": threshold,
+    review = round(confidence, 2) < threshold or label in model.info.get("review_labels", [])
+    answer = {"label": label, "confidence": round(confidence, 3), "review": review, "threshold": threshold,
               "scores": [{"label": model.classes[i], "share": round(float(mean[i]), 3)} for i in np.argsort(-mean)[:4] if mean[i] >= 0.01]}
     # Parts seen on at least two neighbouring slices, in scan order
     runs = []
