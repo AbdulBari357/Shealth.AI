@@ -35,6 +35,15 @@ XR_TAGS = {**{k: ("Skull",) for k in ("SKULL", "HEAD", "BRAIN", "SINUS", "FACE",
 
 log = logging.getLogger("uvicorn.error")
 app = FastAPI(title="Anomate - Body Part Recognition", docs_url="/api/docs", openapi_url="/api/openapi.json")
+
+
+@app.middleware("http")
+async def fresh_page(request, call_next):
+    """Make browsers check for a newer page, script and style sheet on every load, so a rebuild shows at once."""
+    response = await call_next(request)
+    if not request.url.path.startswith(("/api", "/samples", "/results")):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
 models = {m: Model(m) for m in (scans.CT, scans.MR, scans.XR) if (FOLDER / f"{m.lower()}.onnx").exists()}
 
 
