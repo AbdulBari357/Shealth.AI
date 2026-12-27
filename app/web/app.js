@@ -182,7 +182,8 @@ getResults().then(data => {
   const items = ORDER.filter(m => data[m]?.test).map(m =>
     el("li", {}, el("b", { textContent: pct(named(data[m].test)) }), el("span", { textContent: `${KIND[m]} named correctly` })));
   if (!items.length) return;
-  $("#proof").replaceChildren(...items, el("li", { className: "proof-link" }, "Measured on patients the models never saw. ", el("a", { href: "#results", textContent: "See the test results" })));
+  $("#proof").replaceChildren(...items, el("li", { className: "proof-link" }, "Measured on patients the models never saw."));
+  // The test results page still works at #results; it is just not linked from the UI for now.
   $("#proof").hidden = false;
 }).catch(() => {});
 
