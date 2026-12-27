@@ -10,49 +10,78 @@
 <body>
 <header class="top">
   <a class="brand" href="#scan"><img src="logo.webp" alt="" width="48" height="44"><img src="wordmark.webp" alt="Anomate" width="131" height="21"><span>Body Part Recognition</span></a>
-  <nav aria-label="Pages">
-    <a href="#scan" data-page="scan">Read a scan</a>
-    <a href="#results" data-page="results">Test results</a>
-  </nav>
+  <div class="top-end">
+    <p id="status" class="status" hidden></p>
+    <nav aria-label="Pages">
+      <a href="#scan" data-page="scan">Read a scan</a>
+      <!-- <a href="#results" data-page="results">Test results</a> -->
+    </nav>
+  </div>
 </header>
 
 <main id="scan" class="page">
-  <section id="start" class="start">
-    <div class="intro">
-      <h1>Find out which body part a scan shows</h1>
-      <p>Upload a CT, MRI or X-ray. The answer comes from the pictures themselves, not from what was typed into the file, and it tells you when a person should check.</p>
+  <section id="start">
+    <div class="hero">
+      <div class="intro">
+        <p class="eyebrow">X-ray · CT · MRI</p>
+        <h1>Find out which body part a scan shows</h1>
+        <p class="sub">The answer comes from the pictures themselves, not from what was typed into the file. When the model is unsure, it says a person should check instead of guessing.</p>
+        <ul id="proof" class="proof" hidden></ul>
+        <ol class="steps">
+          <li><span class="step-icon" data-icon="upload"></span><b>Drop a scan</b><span>DICOM files, a folder, a ZIP or pictures</span></li>
+          <li><span class="step-icon" data-icon="scan"></span><b>It reads the pictures</b><span>Not the body part tag in the file</span></li>
+          <li><span class="step-icon" data-icon="person"></span><b>You get an answer</b><span>Or a note that a person should check</span></li>
+        </ol>
+      </div>
+
       <form id="drop" class="drop">
         <input id="files" type="file" multiple hidden>
         <input id="folder" type="file" webkitdirectory hidden>
-        <p class="drop-title">Drop a scan here</p>
-        <p class="quiet">DICOM files, a folder or ZIP of them, or JPG and PNG pictures</p>
-        <div class="row">
-          <button type="button" class="solid" data-pick="files">Choose files</button>
-          <button type="button" class="line" data-pick="folder">Choose a folder</button>
+        <div class="drop-zone">
+          <span class="drop-icon" data-icon="upload"></span>
+          <p class="drop-title">Drop a scan here</p>
+          <p class="quiet">DICOM files, a folder or ZIP of them, or JPG and PNG pictures</p>
+          <div class="row">
+            <button type="button" class="solid" data-pick="files">Choose files</button>
+            <button type="button" class="line" data-pick="folder">Choose a folder</button>
+          </div>
         </div>
-        <label class="kind">JPG and PNG pictures are
-          <select id="kind"><option value="">not chosen yet</option><option value="XR">X-rays</option><option value="CT">CT slices</option><option value="MR">MRI slices</option></select>
-        </label>
+        <div class="kind">
+          <span id="kind-label">JPG and PNG pictures are</span>
+          <div id="kind" class="seg" role="radiogroup" aria-labelledby="kind-label">
+            <label><input type="radio" name="kind" value="XR"><span>X-rays</span></label>
+            <label><input type="radio" name="kind" value="CT"><span>CT slices</span></label>
+            <label><input type="radio" name="kind" value="MR"><span>MRI slices</span></label>
+          </div>
+        </div>
+        <p class="privacy"><span data-icon="lock"></span>Scans are read in memory and never saved. For research use, not for diagnosis.</p>
       </form>
-      <p id="problem" class="problem" role="alert" hidden></p>
-      <p class="quiet small">Scans are read in memory and never saved. For research use, not for diagnosis.</p>
     </div>
-    <div id="plate" class="plate" hidden>
-      <h2>Or open a sample scan</h2>
-      <p class="small">Real scans the models never saw during training</p>
+    <p id="problem" class="problem" role="alert" hidden></p>
+
+    <section id="plate" class="gallery" hidden>
+      <div class="gallery-head">
+        <div>
+          <h2>Or try a sample scan</h2>
+          <p class="quiet">Real scans from patients the models never saw during training. One click reads it.</p>
+        </div>
+        <div id="filter" class="chips" role="group" aria-label="Show samples of"></div>
+      </div>
       <ul id="samples"></ul>
-    </div>
+    </section>
   </section>
 
   <section id="busy" class="busy" hidden role="status">
     <div id="sweep" class="sweep" aria-hidden="true"></div>
     <p id="busy-text">Reading the scan</p>
+    <p class="quiet small">Sorting the files, picking slices and asking the model</p>
   </section>
 
   <section id="reading" hidden>
     <div class="bar">
-      <button id="back" class="line">Read another scan</button>
+      <button id="back" class="line"><span data-icon="back"></span>Read another scan</button>
       <div id="series" class="series" role="tablist" aria-label="Scans in this upload"></div>
+      <button id="next" class="ghost" hidden>Next sample<span data-icon="next"></span></button>
     </div>
     <p id="notes" class="quiet small"></p>
     <div class="desk">
@@ -64,11 +93,12 @@
         </div>
         <div class="tools">
           <div id="windows" class="switch" role="group" aria-label="CT window"></div>
+          <p id="hint" class="hint"></p>
           <label class="check"><input id="evidence" type="checkbox"> Show what it looked at</label>
         </div>
         <div id="strip" class="strip"></div>
       </div>
-      <div id="answer" class="answer" aria-live="polite"></div>
+      <aside id="answer" class="answer" aria-live="polite"></aside>
     </div>
   </section>
 </main>
