@@ -74,15 +74,26 @@ nav a[aria-current] { color: #fff; border-bottom-color: var(--beam); font-weight
 .drop-icon { width: 56px !important; height: 56px !important; padding: 14px; border-radius: 50%; background: #fff; color: var(--green); box-shadow: var(--shadow); margin-bottom: 10px; stroke-width: 1.6 !important; }
 .drop-title { font-size: 24px; font-weight: 750; letter-spacing: -0.015em; }
 .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 18px; }
-.kind { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 14px 10px 6px; font-size: 15px; color: var(--soft); }
-.seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; }
-.seg label { position: relative; }
-.seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
-.seg span { display: block; padding: 6px 14px; border-radius: 6px; color: var(--ink); font-weight: 600; font-size: 14px; }
-.seg input:checked + span { background: var(--green); color: #fff; }
-.seg input:focus-visible + span { outline: 3px solid #1c8f80; outline-offset: 1px; }
-.seg label:hover input:not(:checked) + span { background: #fff; }
-.seg.ask { border-color: var(--alert); box-shadow: 0 0 0 4px var(--alert-tint); animation: nudge .5s ease-in-out 2; }
+.drop .num { display: inline-grid; place-items: center; width: 24px; height: 24px; margin-right: 10px; border-radius: 50%; background: var(--green); color: #fff; font-size: 13px; font-weight: 750; }
+.pick-kind { border: 0; margin: 0; padding: 10px 6px 16px; min-width: 0; }
+.pick-kind legend, .step-two .legend { display: flex; align-items: center; padding: 0; margin-bottom: 12px; font-size: 17px; font-weight: 700; }
+.kinds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; border-radius: 12px; }
+.kinds label { position: relative; }
+.kinds input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.kinds span { display: grid; gap: 2px; height: 100%; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; transition: border-color .15s, background .15s, box-shadow .15s; }
+.kinds b { font-size: 18px; }
+.kinds small { color: var(--soft); font-size: 13.5px; }
+.kinds label:hover input:not(:checked) + span { border-color: var(--edge); background: var(--tint); }
+.kinds input:checked + span { border-color: var(--green); background: var(--green); color: #fff; box-shadow: 0 6px 16px -8px rgb(11 74 69 / 70%); }
+.kinds input:checked + span small { color: #cfe5e0; }
+.kinds input:focus-visible + span { outline: 3px solid #1c8f80; outline-offset: 2px; }
+.kinds.ask { box-shadow: 0 0 0 4px var(--alert-tint); outline: 1.5px solid var(--alert); outline-offset: 3px; animation: nudge .5s ease-in-out 2; }
+.step-two { padding: 4px 6px 0; }
+.drop-zone[aria-disabled="true"] { opacity: .55; }
+.drop-zone[aria-disabled="true"] .drop-title { font-size: 20px; }
+.solid:disabled, .line:disabled { cursor: not-allowed; box-shadow: none; }
+.solid:disabled:hover { background: var(--green); }
+.line:disabled:hover { background: #fff; border-color: var(--edge); }
 @keyframes nudge { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 .privacy { display: flex; align-items: center; gap: 8px; padding: 4px 10px 6px; font-size: 14px; color: var(--soft); }
 .privacy .icon { width: 16px; height: 16px; }

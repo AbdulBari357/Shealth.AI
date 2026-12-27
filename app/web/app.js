@@ -101,26 +101,34 @@ async function send(url, body, what) {
 }
 
 const kind = () => $("#kind input:checked")?.value || "";
-let waiting = null; // pictures that were sent before their kind was chosen
+const KIND_NOUN = { XR: "X-ray", CT: "CT scan", MR: "MRI scan" };
+let waiting = null; // files dropped before the scan type was chosen
+function askKind() {
+  const k = $("#kind");
+  k.classList.remove("ask"); void k.offsetWidth; k.classList.add("ask");
+  $("#kind input").focus();
+}
 async function upload(files) {
   files = [...files].filter(f => !f.name.startsWith("."));
   if (!files.length) return;
+  if (!kind()) { waiting = files; problem("Choose X-ray, CT or MRI first, then the reading starts."); return askKind(); }
   waiting = null;
   state.sample = null;
   const form = new FormData();
   for (const f of files) form.append("files", f, f.webkitRelativePath || f.name);
   form.append("picture_type", kind());
   await send("/api/scans", form, files.length === 1 ? "Reading " + files[0].name : `Reading ${files.length} files`);
-  if (!kind() && !$("#start").hidden) {
-    waiting = files;
-    $("#kind").classList.add("ask");
-    $("#kind input").focus();
-  }
 }
-$("#kind").onchange = () => {
+function kindChosen() {
+  const k = kind();
   $("#kind").classList.remove("ask");
-  if (waiting && kind()) upload(waiting);
-};
+  $("#zone").setAttribute("aria-disabled", String(!k));
+  for (const b of document.querySelectorAll("[data-pick]")) b.disabled = !k;
+  $("#drop-title").textContent = k ? `Drop your ${KIND_NOUN[k]} here` : "Choose X-ray, CT or MRI first";
+  if (k && waiting) { problem(""); upload(waiting); }
+}
+$("#kind").onchange = kindChosen;
+kindChosen();
 
 async function dropped(items) {
   const out = [];
