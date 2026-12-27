@@ -2,4 +2,4 @@ services:
   app:
     build: .
     ports:
-      - "${PORT:-8000}:8000"
+      - "${PORT:-8001}:8000"

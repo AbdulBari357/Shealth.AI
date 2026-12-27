@@ -18,9 +18,9 @@ cd Shealth.AI
 docker compose up
 ```
 
-Open **http://localhost:8000**. The first start takes a few minutes while Docker downloads the packages. The trained models are in the repository, so there is nothing to train.
+Open **http://localhost:8001**. The first start takes a few minutes while Docker downloads the packages. The trained models are in the repository, so there is nothing to train.
 
-Click one of the ten sample scans, or drop in your own DICOM files, a folder, a ZIP, or JPG and PNG pictures. If port 8000 is taken, set another one first, for example `PORT=8080`.
+Click one of the ten sample scans, or drop in your own DICOM files, a folder, a ZIP, or JPG and PNG pictures. If port 8001 is taken, set another one first, for example `PORT=8080`.
 
 All three kinds of scan work: X-ray, CT and MRI.
 
