@@ -23,5 +23,5 @@ The times match `Body_part_recognition_demo.mp4`. Read at a calm pace, about 145
 | 2:42 to 2:50 | Where CT is weak: the border of chest and belly | We also show where not to trust it. On CT, that is mostly the border between chest and belly. |
 | 2:51 to 3:01 | MRI: macro-F1 0.97 per scan, 66 unseen scans | On MRI, it is zero point nine seven, on sixty six scans. An AI assistant made those test labels, so read that score with care. |
 | 3:02 to 3:09 | Where MRI is weak: necks and chests from new hospitals | The weak spot for MRI is necks and chests from a hospital it has not seen. |
-| 3:09 to 3:19 | X-ray from another source: 83% right once names match | For X-ray, we tested a second source. It was right on eighty three percent, once that source's names were matched to ours. |
+| 3:09 to 3:19 | X-ray from another source: 84% right once names match | For X-ray, we tested a second source. It was right on eighty four percent, once that source's names were matched to ours. |
 | 3:19 to 3:28 | (end card) | That is Anomate: X-ray, CT and MRI results on unseen patients, and an app that says when it is not sure. Thank you. |
