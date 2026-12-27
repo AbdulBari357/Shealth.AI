@@ -28,8 +28,8 @@
         <p class="sub">The answer comes from the pictures themselves, not from what was typed into the file. When the model is unsure, it says a person should check instead of guessing.</p>
         <ul id="proof" class="proof" hidden></ul>
         <ol class="steps">
-          <li><span class="step-icon" data-icon="upload"></span><b>Drop a scan</b><span>DICOM files, a folder, a ZIP or pictures</span></li>
-          <li><span class="step-icon" data-icon="scan"></span><b>It reads the pictures</b><span>Not the body part tag in the file</span></li>
+          <li><span class="step-icon" data-icon="scan"></span><b>Say what it is</b><span>X-ray, CT or MRI</span></li>
+          <li><span class="step-icon" data-icon="upload"></span><b>Drop the scan</b><span>DICOM files, a folder, a ZIP or pictures</span></li>
           <li><span class="step-icon" data-icon="person"></span><b>You get an answer</b><span>Or a note that a person should check</span></li>
         </ol>
       </div>
@@ -37,21 +37,24 @@
       <form id="drop" class="drop">
         <input id="files" type="file" multiple hidden>
         <input id="folder" type="file" webkitdirectory hidden>
-        <div class="drop-zone">
-          <span class="drop-icon" data-icon="upload"></span>
-          <p class="drop-title">Drop a scan here</p>
-          <p class="quiet">DICOM files, a folder or ZIP of them, or JPG and PNG pictures</p>
-          <div class="row">
-            <button type="button" class="solid" data-pick="files">Choose files</button>
-            <button type="button" class="line" data-pick="folder">Choose a folder</button>
+        <fieldset class="pick-kind">
+          <legend><span class="num">1</span>What are you uploading?</legend>
+          <div id="kind" class="kinds">
+            <label><input type="radio" name="kind" value="XR"><span><b>X-ray</b><small>A single picture</small></span></label>
+            <label><input type="radio" name="kind" value="CT"><span><b>CT</b><small>Slices of a scan</small></span></label>
+            <label><input type="radio" name="kind" value="MR"><span><b>MRI</b><small>Slices of a scan</small></span></label>
           </div>
-        </div>
-        <div class="kind">
-          <span id="kind-label">JPG and PNG pictures are</span>
-          <div id="kind" class="seg" role="radiogroup" aria-labelledby="kind-label">
-            <label><input type="radio" name="kind" value="XR"><span>X-rays</span></label>
-            <label><input type="radio" name="kind" value="CT"><span>CT slices</span></label>
-            <label><input type="radio" name="kind" value="MR"><span>MRI slices</span></label>
+        </fieldset>
+        <div class="step-two">
+          <p class="legend"><span class="num">2</span>Add the scan</p>
+          <div class="drop-zone" id="zone" aria-disabled="true">
+            <span class="drop-icon" data-icon="upload"></span>
+            <p class="drop-title" id="drop-title">Choose X-ray, CT or MRI first</p>
+            <p class="quiet">DICOM files, a folder or ZIP of them, or JPG and PNG pictures</p>
+            <div class="row">
+              <button type="button" class="solid" data-pick="files" disabled>Choose files</button>
+              <button type="button" class="line" data-pick="folder" disabled>Choose a folder</button>
+            </div>
           </div>
         </div>
         <p class="privacy"><span data-icon="lock"></span>Scans are read in memory and never saved. For research use, not for diagnosis.</p>
