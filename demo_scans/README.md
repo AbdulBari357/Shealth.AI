@@ -4,6 +4,8 @@ Real CT and MRI scans for the live demo, from patients who are not in our traini
 
 | File | The app says | Collection, patient | Licence |
 |---|---|---|---|
+| `CT_head.zip` | Head, 99% sure | cptac_cm, C3L-05554 | CC BY 4.0 |
+| `CT_chest.zip` | Thorax, 95% sure | cmb_ov, MSB-00464 | CC BY 4.0 |
 | `CT_abdomen.zip` | Abdomen, 96% sure | eay131, EAY131-6438880 | CC BY 4.0 |
 | `CT_body_unsure.zip` | Thorax, 72% sure: asks a person | eay131, EAY131-4012035 | CC BY 4.0 |
 | `MRI_head.zip` | Head, 95% sure | upenn_gbm, UPENN-GBM-00331 | CC BY 4.0 |
